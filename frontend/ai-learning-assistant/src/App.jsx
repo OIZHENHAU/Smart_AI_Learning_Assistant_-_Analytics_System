@@ -41,7 +41,8 @@ import SubmissionGradingPage from './pages/Classes/SubmissionGradingPage';
 import ClassLeaderboardPage from './pages/Classes/ClassLeaderboardPage';
 import ClassVideosPage from './pages/Classes/ClassVideosPage';
 import ClassVideoPage from './pages/Classes/ClassVideoPage';
-import { BookOpen, Users, Home, MessageSquare } from 'lucide-react';
+import ClassLessonPlansPage from './pages/Classes/ClassLessonPlansPage';
+import { Users, Home, MessageSquare } from 'lucide-react';
 
 
 const App = () => {
@@ -88,7 +89,7 @@ const App = () => {
                         <Route index element={<Navigate to='announcement' replace/>}/>
                         <Route path='home' element={<ClassSectionPage title='Home' description='An overview of this class.' icon={Home}/>}/>
                         <Route path='announcement' element={<ClassAnnouncementPage/>}/>
-                        <Route path='lesson-plan' element={<ClassSectionPage title='Lesson Plan' description='The lesson plan for this class.' icon={BookOpen}/>}/>
+                        <Route path='lesson-plan' element={<ClassLessonPlansPage/>}/>
                         <Route path='documents' element={<ClassDocumentsPage/>}/>
                         <Route path='documents/:documentId' element={<ClassDocumentDetailPage/>}/>
                         <Route path='users' element={<ClassSectionPage title='Users' description='The people who joined this class.' icon={Users}/>}/>

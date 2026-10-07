@@ -70,6 +70,9 @@ import {
     getVideoComments, createVideoComment, updateVideoComment, deleteVideoComment
 } from '../controller/ClassVideoController.js';
 import {
+    getLessonPlans, getLessonPlanOptions, createLessonPlan, updateLessonPlan, deleteLessonPlan
+} from '../controller/LessonPlanController.js';
+import {
     getQuestionComments,
     createQuestionComment,
     updateQuestionComment,
@@ -165,6 +168,13 @@ router.get('/:id/videos/:videoId/comments', everyone, getVideoComments);
 router.post('/:id/videos/:videoId/comments', everyone, createVideoComment);
 router.put('/:id/videos/:videoId/comments/:commentId', everyone, updateVideoComment);
 router.delete('/:id/videos/:videoId/comments/:commentId', everyone, deleteVideoComment);
+
+//Lesson plans (folders linking to the class's videos, problem sets and documents)
+router.get('/:id/lesson-plans', everyone, getLessonPlans);
+router.get('/:id/lesson-plans/options', staffOnly, getLessonPlanOptions);
+router.post('/:id/lesson-plans', staffOnly, createLessonPlan);
+router.put('/:id/lesson-plans/:planId', staffOnly, updateLessonPlan);
+router.delete('/:id/lesson-plans/:planId', staffOnly, deleteLessonPlan);
 router.get('/:id/problem-sets/:setId/attempt/result', everyone, getAttemptResult);
 
 //Private lecturer–student conversations on each question; the controller decides who can see which.
