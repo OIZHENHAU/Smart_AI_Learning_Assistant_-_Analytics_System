@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { BookOpen, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import moment from 'moment';
@@ -9,14 +10,13 @@ import { ITEM_TYPES, getItemType } from './lessonPlanItems';
 
 const inputClass = 'w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400';
 
-//Create (plan = null) or edit a lesson plan folder: its title, date and the videos / problem sets / documents in it.
-//Publish (or Update) asks for confirmation before anything is saved. onSaved() runs after a successful save.
+
 const LessonPlanModal = ({ classId, plan, onClose, onSaved }) => {
     const isEdit = !!plan;
     const [title, setTitle] = useState(plan?.title || '');
     const [planDate, setPlanDate] = useState(plan?.plan_date || moment().format('YYYY-MM-DD'));
     const [items, setItems] = useState(plan?.items.map((i) => ({ type: i.type, id: i.id, title: i.title, published: i.published })) || []);
-    const [options, setOptions] = useState(null); // { video: [], problem_set: [], document: [] }
+    const [options, setOptions] = useState(null);
     const [type, setType] = useState('video');
     const [choice, setChoice] = useState('');
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -32,7 +32,6 @@ const LessonPlanModal = ({ classId, plan, onClose, onSaved }) => {
             });
     }, [classId]);
 
-    //What can still be added for the chosen type (not already in the folder).
     const available = (options?.[type] || []).filter((o) => !items.some((i) => i.type === type && i.id === o.id));
     const typeLabel = getItemType(type).label.toLowerCase();
 
@@ -75,8 +74,9 @@ const LessonPlanModal = ({ classId, plan, onClose, onSaved }) => {
         }
     };
 
-    return (
-        <div className='fixed inset-0 z-40 bg-black/40 flex items-center justify-center p-4' role='dialog' aria-modal='true' aria-labelledby='lesson-plan-title'>
+    //Rendered straight under <body>, so the grey backdrop covers the sidebar and the header as well.
+    return createPortal(
+        <div className='fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4' role='dialog' aria-modal='true' aria-labelledby='lesson-plan-title'>
             <div className='bg-white rounded-3xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8'>
                 <div className='flex items-start justify-between gap-4 mb-6'>
                     <div className='flex items-center gap-4'>
@@ -169,7 +169,8 @@ const LessonPlanModal = ({ classId, plan, onClose, onSaved }) => {
                     </button>
                 </div>
             </Modal>
-        </div>
+        </div>,
+        document.body
     );
 };
 

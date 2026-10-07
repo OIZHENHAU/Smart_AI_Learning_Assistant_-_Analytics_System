@@ -139,6 +139,11 @@ const User = {
         return result;
     },
 
+    //fileName = null removes the picture.
+    async setProfileImage(userId, fileName) {
+        await db.execute(`UPDATE users SET profile_image = ? WHERE id = ?`, [fileName, userId]);
+    },
+
     async updateNewPassword(userId, newPassword) {
         const salt = await bcrypt.genSalt(10);
         const newHashPassword = await bcrypt.hash(newPassword, salt);

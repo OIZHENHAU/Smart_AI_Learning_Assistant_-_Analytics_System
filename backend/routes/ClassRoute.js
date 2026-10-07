@@ -60,6 +60,7 @@ import {
 } from '../controller/ProblemSetController.js';
 import { getAttemptView, submitAttempt, getAttemptResult, saveAttemptDraft, getStudentAttemptView } from '../controller/ProblemSetAttemptController.js';
 import { getClassComments } from '../controller/ClassCommentController.js';
+import { getClassUsers, getClassUserProfile } from '../controller/ClassUserController.js';
 import { getSubmissions, getSubmissionForGrading, gradeSubmission, saveGradingDraft } from '../controller/ProblemSetSubmissionController.js';
 import { getMyAchievements, markAchievementSeen } from '../controller/ProblemSetAchievementController.js';
 import { getClassLeaderboard } from '../controller/ClassLeaderboardController.js';
@@ -141,6 +142,10 @@ router.get('/:id/problem-sets/:setId/students/:studentId/attempt', staffOnly, ge
 
 //Every comment in the class the caller may see (problem sets, videos and documents)
 router.get('/:id/comments', everyone, getClassComments);
+
+//Users page: everyone in the class can see the students and open a student's achievements
+router.get('/:id/users', everyone, getClassUsers);
+router.get('/:id/users/:userId', everyone, getClassUserProfile);
 
 //Everyone can list submissions and open one (a student only their own, once graded); only lecturer, parents and admin can grade.
 router.get('/:id/submissions', everyone, getSubmissions);

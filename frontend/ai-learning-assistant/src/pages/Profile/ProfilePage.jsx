@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import UserAvatar from "../../components/common/UserAvatar";
 import { User, Mail, Lock, Phone, LogOut, TriangleAlert } from 'lucide-react';
 import authService from '../../services/AuthService';
 import { useAuth } from "../../context/AuthContext";
@@ -35,6 +36,10 @@ const ProfilePage = () => {
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
 
+    const fileRef = useRef(null);
+    const [profileImage, setProfileImage] = useState(user?.profileImage || null);
+    const [imageBusy, setImageBusy] = useState(false);
+
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -47,6 +52,9 @@ const ProfilePage = () => {
                 setUsername(profile.username || user?.username || "");
                 setEmail(profile.email || user?.email || "");
                 setPhone(profile.phoneNumber || user?.phoneNumber || "");
+                setProfileImage(profile.profileImage || null);
+                //keeps the saved login in step (e.g. a login from before the picture was uploaded)
+                if ((profile.profileImage || null) !== (user?.profileImage || null)) updateUser({ profileImage: profile.profileImage || null });
             } catch {
                 setUsername(user?.username || "");
                 setEmail(user?.email || "");
@@ -73,6 +81,44 @@ const ProfilePage = () => {
             toast.error("Failed to update profile.");
         } finally {
             setSaving(false);
+        }
+    };
+
+    //The picture is saved as soon as it's chosen; "Save Changes" only covers the username and phone number.
+    const handleChooseImage = async (file) => {
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(file.type)) {
+            toast.error("Please choose a JPG, PNG, GIF or WEBP picture.");
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            toast.error("The picture must be 2MB or smaller.");
+            return;
+        }
+        setImageBusy(true);
+        try {
+            const result = await authService.uploadProfileImage(file);
+            setProfileImage(result.data.profileImage);
+            updateUser({ profileImage: result.data.profileImage });
+            toast.success("Profile picture updated successfully.");
+        } catch (error) {
+            toast.error(error.error || "Failed to upload the picture.");
+        } finally {
+            setImageBusy(false);
+        }
+    };
+
+    const handleRemoveImage = async () => {
+        setImageBusy(true);
+        try {
+            await authService.removeProfileImage();
+            setProfileImage(null);
+            updateUser({ profileImage: null });
+            toast.success("Profile picture removed.");
+        } catch (error) {
+            toast.error(error.error || "Failed to remove the picture.");
+        } finally {
+            setImageBusy(false);
         }
     };
 
@@ -137,6 +183,43 @@ const ProfilePage = () => {
                     <LogOut className="w-4 h-4" />
                     Logout
                 </button>
+            </div>
+
+            {/* Profile Picture */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <h2 className="text-base font-bold text-slate-800 mb-4">Profile Picture</h2>
+                <div className="flex flex-wrap items-center gap-5">
+                    <UserAvatar image={profileImage} className="w-24 h-24" iconClassName="w-14 h-14" />
+                    <div>
+                        <input
+                            ref={fileRef}
+                            type="file"
+                            accept="image/jpeg,image/png,image/gif,image/webp"
+                            className="hidden"
+                            aria-label="Choose a profile picture"
+                            onChange={(e) => { handleChooseImage(e.target.files?.[0]); e.target.value = ''; }}
+                        />
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => fileRef.current?.click()}
+                                disabled={imageBusy}
+                                className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-all"
+                            >
+                                {imageBusy ? "Saving..." : profileImage ? "Change Picture" : "Upload Picture"}
+                            </button>
+                            {profileImage && (
+                                <button
+                                    onClick={handleRemoveImage}
+                                    disabled={imageBusy}
+                                    className="px-5 py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-60 text-sm font-semibold rounded-xl transition-all"
+                                >
+                                    Remove
+                                </button>
+                            )}
+                        </div>
+                        <p className="text-xs text-slate-400 mt-2">JPG, PNG, GIF or WEBP, up to 2MB.</p>
+                    </div>
+                </div>
             </div>
 
             {/* User Information */}

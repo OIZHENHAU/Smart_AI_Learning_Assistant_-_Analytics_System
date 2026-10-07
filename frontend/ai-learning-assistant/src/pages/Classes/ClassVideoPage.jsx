@@ -179,7 +179,8 @@ const ClassVideoPage = () => {
                 )}
             </div>
 
-            <div className='grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 items-start'>
+            {/* One centred column: the video (or the upload box) on top, the comments below it */}
+            <div className='max-w-5xl mx-auto space-y-6'>
                 <div>
                     {canManage && (
                         <input ref={inputRef} type='file' accept='video/mp4,.mp4' className='hidden' aria-label='Choose an MP4 video' onChange={(e) => { chooseFile(e.target.files?.[0]); e.target.value = ''; }} />

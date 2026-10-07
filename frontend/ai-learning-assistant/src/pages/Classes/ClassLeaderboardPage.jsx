@@ -16,7 +16,6 @@ const Player = ({ player, isMe }) => (
             {player.username.charAt(0).toUpperCase()}
         </div>
         <span className='text-sm font-medium text-slate-800'>{player.username}</span>
-        {isMe && <span className='text-xs font-semibold text-purple-600'>(You)</span>}
     </div>
 );
 

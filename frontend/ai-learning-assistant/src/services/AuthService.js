@@ -124,8 +124,32 @@ const deleteUserByAdmin = async (userId) => {
     }
 };
 
+const uploadProfileImage = async (file) => {
+    try {
+        const form = new FormData();
+        form.append('image', file);
+        const response = await axiosInstance.post(API_PATHS.AUTH.PROFILE_IMAGE, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+        return response.data;
+
+    } catch (error) {
+        console.error("Fail to upload the profile picture at the frontend due to: " + error);
+        throw error.response?.data || error;
+    }
+};
+
+const removeProfileImage = async () => {
+    try {
+        const response = await axiosInstance.delete(API_PATHS.AUTH.PROFILE_IMAGE);
+        return response.data;
+
+    } catch (error) {
+        console.error("Fail to remove the profile picture at the frontend due to: " + error);
+        throw error.response?.data || error;
+    }
+};
+
 const authService = {
-    login, register, getProfile, updateProfile, changePassword, deleteAccount,
+    login, register, getProfile, updateProfile, changePassword, deleteAccount, uploadProfileImage, removeProfileImage,
     getAllUsersForAdmin, approveUser, deactivateUser, deleteUserByAdmin
 };
 

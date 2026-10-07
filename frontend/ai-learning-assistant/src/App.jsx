@@ -44,7 +44,9 @@ import ClassVideoPage from './pages/Classes/ClassVideoPage';
 import ClassLessonPlansPage from './pages/Classes/ClassLessonPlansPage';
 import ClassCommentsPage from './pages/Classes/ClassCommentsPage';
 import StudentDraftViewPage from './pages/Classes/StudentDraftViewPage';
-import { Users, Home } from 'lucide-react';
+import ClassUsersPage from './pages/Classes/ClassUsersPage';
+import ClassUserProfilePage from './pages/Classes/ClassUserProfilePage';
+import { Home } from 'lucide-react';
 
 
 const App = () => {
@@ -94,7 +96,8 @@ const App = () => {
                         <Route path='lesson-plan' element={<ClassLessonPlansPage/>}/>
                         <Route path='documents' element={<ClassDocumentsPage/>}/>
                         <Route path='documents/:documentId' element={<ClassDocumentDetailPage/>}/>
-                        <Route path='users' element={<ClassSectionPage title='Users' description='The people who joined this class.' icon={Users}/>}/>
+                        <Route path='users' element={<ClassUsersPage/>}/>
+                        <Route path='users/:userId' element={<ClassUserProfilePage/>}/>
                         <Route path='leaderboard' element={<ClassLeaderboardPage/>}/>
                         <Route path='comments' element={<ClassCommentsPage/>}/>
                         <Route path='problem-sets/:setId/students/:studentId' element={<StudentDraftViewPage/>}/>

@@ -244,14 +244,12 @@ export const updateVideoComment = async (req, res, next) => {
     }
 };
 
-//Delete a comment (its author, or lecturer/parents/admin): DELETE /api/classes/:id/videos/:videoId/comments/:commentId
+//Delete a comment (its author only): DELETE /api/classes/:id/videos/:videoId/comments/:commentId
 export const deleteVideoComment = async (req, res, next) => {
     try {
         const result = await loadComment(req);
         if (result.error) return sendError(res, result.status, result.error);
-        if (result.comment.author_id !== req.user.id && !result.canManage) {
-            return sendError(res, 403, "You cannot delete this comment.");
-        }
+        if (result.comment.author_id !== req.user.id) return sendError(res, 403, "You can only delete your own comment.");
 
         await ClassVideo.deleteComment(result.comment.id);
         res.status(200).json({ success: true, message: "Comment deleted successfully.", statusCode: 200 });

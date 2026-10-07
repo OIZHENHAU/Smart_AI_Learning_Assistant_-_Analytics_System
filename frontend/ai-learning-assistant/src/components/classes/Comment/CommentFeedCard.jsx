@@ -128,7 +128,7 @@ const CommentFeedCard = ({ classId, thread, currentUserId, isStaff, onChanged })
                     key={message.id}
                     item={message}
                     currentUserId={currentUserId}
-                    canModerate={isStaff}
+                    canModerate={isStaff && thread.source !== 'video'}
                     onEdit={(item) => setEditing({ message: item, content: item.content })}
                     onDelete={setDeleteTarget}
                 />
