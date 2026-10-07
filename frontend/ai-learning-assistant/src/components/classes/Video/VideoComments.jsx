@@ -20,6 +20,7 @@ const VideoComments = ({ classId, videoId, canManage }) => {
     const [editing, setEditing] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [busy, setBusy] = useState(false);
+    const [privateTo, setPrivateTo] = useState(null); // { id, name } = the student a staff reply is private to
 
     const fetchComments = async () => {
         try {
@@ -42,7 +43,8 @@ const VideoComments = ({ classId, videoId, canManage }) => {
     const handlePost = async () => {
         setPosting(true);
         try {
-            await classVideoService.createComment(classId, videoId, draft);
+            await classVideoService.createComment(classId, videoId, draft, privateTo?.id);
+            setPrivateTo(null);
             setDraft('');
             setEditorKey((key) => key + 1);
             await fetchComments();
@@ -92,6 +94,12 @@ const VideoComments = ({ classId, videoId, canManage }) => {
     return (
         <div className='bg-white border border-slate-200 rounded-2xl p-4 flex flex-col gap-3'>
             <span className='text-sm text-bold text-slate-500'>Enter your comment here</span>
+            {privateTo && (
+                <p className='flex items-center gap-2 text-xs text-purple-600'>
+                    <Lock className='w-3.5 h-3.5' /> Replying privately to {privateTo.name}
+                    <button onClick={() => setPrivateTo(null)} className='text-slate-400 hover:text-slate-600'>Cancel</button>
+                </p>
+            )}
             <RichTextEditor key={editorKey} classId={classId} allowImages={false} value={draft} onChange={setDraft} />
             <div className='flex items-center justify-between gap-3'>
                 <button
@@ -127,6 +135,19 @@ const VideoComments = ({ classId, videoId, canManage }) => {
                             onEdit={(item) => setEditing({ id: item.id, content: item.content })}
                             onDelete={setDeleteTarget}
                         />
+                        {canManage && comment.visibility === 'private' && (
+                            <div className='flex items-center gap-3 mt-1 text-xs'>
+                                <span className='inline-flex items-center gap-1 text-slate-500'>
+                                    <Lock className='w-3.5 h-3.5' /> Private with {comment.student_name}
+                                </span>
+                                <button
+                                    onClick={() => setPrivateTo({ id: comment.student_id, name: comment.student_name })}
+                                    className='font-semibold text-purple-600 hover:text-purple-700'
+                                >
+                                    Reply privately
+                                </button>
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>

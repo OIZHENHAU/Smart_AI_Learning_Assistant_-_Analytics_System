@@ -114,6 +114,50 @@ export const getAttemptView = async (req, res, next) => {
     }
 };
 
+//What a student has saved but not submitted yet, for staff to read (blank when they haven't saved anything):
+//GET /api/classes/:id/problem-sets/:setId/students/:studentId/attempt
+export const getStudentAttemptView = async (req, res, next) => {
+    try {
+        const access = await getClassAccess(req.params.id, req.user);
+        if (access.error) return sendError(res, access.status, access.error);
+        if (!access.canManage) return sendError(res, 403, "Only lecturer, parents or admin can view a student's attempt.");
+
+        const set = await ProblemSet.getById(req.params.setId);
+        if (!set || set.class_id !== access.classroom.id) return sendError(res, 404, "Problem set not found.");
+
+        const studentId = Number(req.params.studentId);
+        const student = Number.isInteger(studentId) ? await ProblemSetAttempt.getClassStudent(access.classroom.id, studentId) : null;
+        if (!student) return sendError(res, 404, "Student not found in this class.");
+
+        //Once submitted, the submission page is the place to read it.
+        const existing = await ProblemSetAttempt.getByUser(set.id, studentId);
+        if (existing) {
+            return res.status(200).json({
+                success: true,
+                message: "This student has already submitted.",
+                data: { alreadyAttempted: true, attemptId: existing.id },
+                statusCode: 200
+            });
+        }
+
+        const [questions, draft] = await Promise.all([
+            ProblemSetAttempt.getQuestionsForAttempt(set.id),
+            ProblemSetDraft.get(set.id, studentId)
+        ]);
+
+        res.status(200).json({
+            success: true,
+            message: "Attempt retrieved successfully.",
+            data: { alreadyAttempted: false, title: set.title, studentName: student.username, questions, draft },
+            statusCode: 200
+        });
+
+    } catch (error) {
+        console.error("Fail to get the student's attempt at the controller due to: " + error);
+        next(error);
+    }
+};
+
 //Save the answers so far without submitting: PUT /api/classes/:id/problem-sets/:setId/attempt/draft
 //multipart: answers = JSON (same shape as submit), keepFileIds = JSON ids of saved files still attached,
 //new files in fields "file_<questionId>". Returns the saved draft so the page can show what's stored.

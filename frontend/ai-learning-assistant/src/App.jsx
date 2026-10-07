@@ -42,7 +42,9 @@ import ClassLeaderboardPage from './pages/Classes/ClassLeaderboardPage';
 import ClassVideosPage from './pages/Classes/ClassVideosPage';
 import ClassVideoPage from './pages/Classes/ClassVideoPage';
 import ClassLessonPlansPage from './pages/Classes/ClassLessonPlansPage';
-import { Users, Home, MessageSquare } from 'lucide-react';
+import ClassCommentsPage from './pages/Classes/ClassCommentsPage';
+import StudentDraftViewPage from './pages/Classes/StudentDraftViewPage';
+import { Users, Home } from 'lucide-react';
 
 
 const App = () => {
@@ -94,7 +96,8 @@ const App = () => {
                         <Route path='documents/:documentId' element={<ClassDocumentDetailPage/>}/>
                         <Route path='users' element={<ClassSectionPage title='Users' description='The people who joined this class.' icon={Users}/>}/>
                         <Route path='leaderboard' element={<ClassLeaderboardPage/>}/>
-                        <Route path='comments' element={<ClassSectionPage title='Comments' description='Discussion and comments for this class.' icon={MessageSquare}/>}/>
+                        <Route path='comments' element={<ClassCommentsPage/>}/>
+                        <Route path='problem-sets/:setId/students/:studentId' element={<StudentDraftViewPage/>}/>
                         <Route path='problem-sets' element={<ClassProblemSetsPage/>}/>
                         <Route path='problem-sets/:setId' element={<ProblemSetBuilderPage/>}/>
                         <Route path='problem-sets/:setId/attempt' element={<StudentAttemptPage/>}/>

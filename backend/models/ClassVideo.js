@@ -4,9 +4,12 @@ const SELECT_VIDEO = `SELECT v.id, v.class_id, v.author_id, u.username AS author
                              v.original_name, v.file_size, v.status, v.created_at, v.published_at
                       FROM class_videos v JOIN users u ON u.id = v.author_id`;
 
-const SELECT_COMMENT = `SELECT c.id, c.video_id, c.author_id, u.username AS author_name, c.content, c.visibility,
-                               c.created_at, c.updated_at
-                        FROM class_video_comments c JOIN users u ON u.id = c.author_id`;
+//student_id = the student a private comment belongs to (their own, or a staff reply to them); NULL when it's for everyone.
+const SELECT_COMMENT = `SELECT c.id, c.video_id, c.author_id, u.username AS author_name, c.student_id, s.username AS student_name,
+                               c.content, c.visibility, c.created_at, c.updated_at
+                        FROM class_video_comments c
+                        JOIN users u ON u.id = c.author_id
+                        LEFT JOIN users s ON s.id = c.student_id`;
 
 const ClassVideo = {
     async createDraft({ classId, authorId, title }) {
@@ -76,13 +79,13 @@ const ClassVideo = {
         );
     },
 
-    //Newest first. Staff get every comment; a student gets the lecturers' comments plus their own.
+    //Newest first. Staff get every comment; a student gets the public ones plus their own private conversation.
     //The filter is here on the server, so another student's comments are never sent at all.
     async getComments(videoId, { viewerId, canManage }) {
         const [rows] = canManage
             ? await db.execute(`${SELECT_COMMENT} WHERE c.video_id = ? ORDER BY c.created_at DESC, c.id DESC`, [videoId])
             : await db.execute(
-                `${SELECT_COMMENT} WHERE c.video_id = ? AND (c.visibility = 'everyone' OR c.author_id = ?)
+                `${SELECT_COMMENT} WHERE c.video_id = ? AND (c.visibility = 'everyone' OR c.student_id = ?)
                  ORDER BY c.created_at DESC, c.id DESC`, [videoId, viewerId]
             );
         return rows;
@@ -93,10 +96,18 @@ const ClassVideo = {
         return rows[0];
     },
 
-    async createComment({ videoId, authorId, content, visibility }) {
+    //Whether this student has a private conversation on the video (staff can only reply into an existing one).
+    async hasConversation(videoId, studentId) {
+        const [rows] = await db.execute(
+            `SELECT 1 FROM class_video_comments WHERE video_id = ? AND student_id = ? LIMIT 1`, [videoId, studentId]
+        );
+        return rows.length > 0;
+    },
+
+    async createComment({ videoId, authorId, studentId = null, content, visibility }) {
         const [result] = await db.execute(
-            `INSERT INTO class_video_comments (video_id, author_id, content, visibility, created_at) VALUES (?, ?, ?, ?, ?)`,
-            [videoId, authorId, content, visibility, new Date()]
+            `INSERT INTO class_video_comments (video_id, author_id, student_id, content, visibility, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+            [videoId, authorId, studentId, content, visibility, new Date()]
         );
         return result.insertId;
     },

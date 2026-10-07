@@ -7,6 +7,7 @@ import BlankPassage from '../../components/classes/ProblemSet/BlankPassage';
 import AttachmentList from '../../components/classes/ProblemSet/AttachmentList';
 import { hasDescription } from '../../components/classes/ProblemSet/publishChecks';
 import QuestionComments from '../../components/classes/ProblemSet/QuestionComments';
+import { useScrollToHash } from '../../utils/useScrollToHash';
 
 const NoAnswer = ({ children = "You didn't answer this question." }) => (
     <p className='text-xs text-slate-400 italic'>{children}</p>
@@ -81,6 +82,8 @@ const StudentAttemptResultPage = () => {
             .finally(() => setLoading(false));
     }, [classData.id, setId]);
 
+    useScrollToHash(!loading && !!questions);
+
     const backButton = (
         <button
             onClick={() => navigate(`/classes/${classData.id}/problem-sets`)}
@@ -115,7 +118,7 @@ const StudentAttemptResultPage = () => {
 
             <div className='space-y-4'>
                 {questions.map((q, index) => (
-                    <div key={q.id} className='bg-white border border-slate-200 rounded-xl p-5'>
+                    <div key={q.id} id={`question-${q.id}`} className='bg-white border border-slate-200 rounded-xl p-5 scroll-mt-24'>
                         <p className='text-sm font-semibold text-slate-900 mb-3'>Question {index + 1}: {q.title}</p>
                         {q.type !== 'fill_blank' && hasDescription(q.description) && (
                             <div className='rich-content text-sm text-slate-600 mb-3' dangerouslySetInnerHTML={{ __html: q.description }} />

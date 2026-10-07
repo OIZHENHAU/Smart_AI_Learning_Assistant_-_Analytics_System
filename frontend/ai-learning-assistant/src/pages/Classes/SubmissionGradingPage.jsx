@@ -7,6 +7,7 @@ import submissionService from '../../services/SubmissionService';
 import Spinner from '../../components/common/Spinner';
 import Modal from '../../components/common/Modal';
 import GradeQuestionCard from '../../components/classes/Submission/GradeQuestionCard';
+import { useScrollToHash } from '../../utils/useScrollToHash';
 import GradingSummary from '../../components/classes/Submission/GradingSummary';
 import { useAuth } from '../../context/AuthContext';
 import { formatPoints } from '../../utils/formatPoints';
@@ -66,6 +67,8 @@ const SubmissionGradingPage = () => {
             .finally(() => setLoading(false));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [classData.id, attemptId]);
+
+    useScrollToHash(!loading && !!data);
 
     //Warn before closing/refreshing the tab while there are changes since the last draft save.
     useEffect(() => {

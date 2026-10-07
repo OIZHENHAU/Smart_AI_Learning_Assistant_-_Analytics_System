@@ -123,7 +123,7 @@ const GradeQuestionCard = ({ classId, setId, q, number, mark, invalid, comment, 
     const answerLabel = readOnly ? 'Your Answer' : "Student's Answer";
 
     return (
-    <div className='space-y-4'>
+    <div id={`question-${q.id}`} className='space-y-4 scroll-mt-24'>
         <div className='bg-white border-2 border-slate-200 rounded-2xl p-6'>
             <div className='flex items-start justify-between gap-4 mb-4'>
                 <span className='inline-block px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-semibold'>Question {number}</span>

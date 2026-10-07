@@ -26,7 +26,7 @@ const loadComment = async (req) => {
 
     const comment = await ClassVideo.getCommentById(req.params.commentId);
     const visible = comment && comment.video_id === result.video.id
-        && (result.canManage || comment.visibility === 'everyone' || comment.author_id === req.user.id);
+        && (result.canManage || comment.visibility === 'everyone' || comment.student_id === req.user.id);
     if (!visible) return { status: 404, error: "Comment not found." };
 
     return { ...result, comment };
@@ -191,7 +191,7 @@ export const getVideoComments = async (req, res, next) => {
 };
 
 //Post a comment: POST /api/classes/:id/videos/:videoId/comments
-//A lecturer's comment is for everyone; a student's is private to them and the lecturers.
+//body: { content, studentId? }. A student's comment is private to them and the lecturers.
 export const createVideoComment = async (req, res, next) => {
     try {
         const result = await loadVideo(req);
@@ -200,9 +200,21 @@ export const createVideoComment = async (req, res, next) => {
         const body = readContent(req.body);
         if (body.error) return sendError(res, 400, body.error);
 
+        //Staff post to everyone, or privately to one student when studentId is given (only into a conversation
+        //that student already started).
+        let studentId = null;
+        if (!result.canManage) {
+            studentId = req.user.id;
+        } else if (req.body.studentId) {
+            studentId = Number(req.body.studentId);
+            if (!Number.isInteger(studentId) || !(await ClassVideo.hasConversation(result.video.id, studentId))) {
+                return sendError(res, 404, "That student has no conversation on this video.");
+            }
+        }
+
         const id = await ClassVideo.createComment({
-            videoId: result.video.id, authorId: req.user.id, content: body.content,
-            visibility: result.canManage ? 'everyone' : 'private'
+            videoId: result.video.id, authorId: req.user.id, studentId, content: body.content,
+            visibility: studentId ? 'private' : 'everyone'
         });
 
         res.status(201).json({ success: true, message: "Comment posted successfully.", data: { id }, statusCode: 201 });

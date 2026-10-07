@@ -58,7 +58,8 @@ import {
     uploadQuestionFile,
     deleteQuestionFile
 } from '../controller/ProblemSetController.js';
-import { getAttemptView, submitAttempt, getAttemptResult, saveAttemptDraft } from '../controller/ProblemSetAttemptController.js';
+import { getAttemptView, submitAttempt, getAttemptResult, saveAttemptDraft, getStudentAttemptView } from '../controller/ProblemSetAttemptController.js';
+import { getClassComments } from '../controller/ClassCommentController.js';
 import { getSubmissions, getSubmissionForGrading, gradeSubmission, saveGradingDraft } from '../controller/ProblemSetSubmissionController.js';
 import { getMyAchievements, markAchievementSeen } from '../controller/ProblemSetAchievementController.js';
 import { getClassLeaderboard } from '../controller/ClassLeaderboardController.js';
@@ -136,6 +137,10 @@ router.post('/:id/problem-sets/:setId/images', staffOnly, requireClassManager, u
 router.get('/:id/problem-sets/:setId/attempt', everyone, getAttemptView);
 router.post('/:id/problem-sets/:setId/attempt', everyone, uploadAnswerFiles.any(), submitAttempt);
 router.put('/:id/problem-sets/:setId/attempt/draft', everyone, uploadAnswerFiles.any(), saveAttemptDraft);
+router.get('/:id/problem-sets/:setId/students/:studentId/attempt', staffOnly, getStudentAttemptView);
+
+//Every comment in the class the caller may see (problem sets, videos and documents)
+router.get('/:id/comments', everyone, getClassComments);
 
 //Everyone can list submissions and open one (a student only their own, once graded); only lecturer, parents and admin can grade.
 router.get('/:id/submissions', everyone, getSubmissions);

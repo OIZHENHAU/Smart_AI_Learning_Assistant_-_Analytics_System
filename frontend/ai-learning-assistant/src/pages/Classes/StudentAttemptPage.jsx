@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { ListChecks, AlertTriangle, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import moment from 'moment';
@@ -33,6 +33,7 @@ const StudentAttemptPage = () => {
     const { classData } = useOutletContext();
     const { setId } = useParams();
     const navigate = useNavigate();
+    const { hash } = useLocation();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -70,10 +71,13 @@ const StudentAttemptPage = () => {
         problemSetService.getAttemptView(classData.id, setId)
             .then((result) => {
                 if (result.data.alreadyAttempted) {
-                    navigate(`/classes/${classData.id}/problem-sets/${setId}/attempt/result`, { replace: true });
+                    navigate(`/classes/${classData.id}/problem-sets/${setId}/attempt/result${hash}`, { replace: true });
                 } else {
                     setData(result.data);
                     restoreDraft(result.data.questions, result.data.draft);
+                    //Arriving from the Comments page: start on the question the comment is about.
+                    const index = result.data.questions.findIndex((q) => `#question-${q.id}` === hash);
+                    if (index > 0) setCurrentIndex(index);
                 }
             })
             .catch((error) => {

@@ -47,8 +47,9 @@ const markWatched = (classId, videoId) =>
 const getComments = (classId, videoId) =>
     request(() => axiosInstance.get(P.VIDEO_COMMENTS(classId, videoId)), "get the comments");
 
-const createComment = (classId, videoId, content) =>
-    request(() => axiosInstance.post(P.VIDEO_COMMENTS(classId, videoId), { content }), "post the comment");
+//studentId = reply privately to that student (staff only).
+const createComment = (classId, videoId, content, studentId = null) =>
+    request(() => axiosInstance.post(P.VIDEO_COMMENTS(classId, videoId), { content, studentId }), "post the comment");
 
 const updateComment = (classId, videoId, commentId, content) =>
     request(() => axiosInstance.put(P.VIDEO_COMMENT_BY_ID(classId, videoId, commentId), { content }), "update the comment");

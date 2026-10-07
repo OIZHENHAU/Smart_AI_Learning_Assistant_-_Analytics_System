@@ -87,7 +87,11 @@ const deleteQuestionComment = (classId, setId, questionId, commentId) =>
 const getAttemptView = (classId, setId) =>
     request(() => axiosInstance.get(API_PATHS.CLASS.PROBLEM_SET_ATTEMPT(classId, setId)), "get the problem set to attempt");
 
-const buildAttemptForm = (answers, files, keepFileIds) => {
+//Staff: what a student has saved but not submitted yet.
+const getStudentAttemptView = (classId, setId, studentId) =>
+    request(() => axiosInstance.get(API_PATHS.CLASS.PROBLEM_SET_STUDENT_ATTEMPT(classId, setId, studentId)), "get the student's attempt");
+
+const buildAttemptForm =(answers, files, keepFileIds) => {
     const formData = new FormData();
     formData.append('answers', JSON.stringify(answers));
     formData.append('keepFileIds', JSON.stringify(keepFileIds));
@@ -123,7 +127,7 @@ const problemSetService = {
     createAchievementDraft, saveAchievement, removeAchievement, uploadQuestionImage,
     uploadQuestionFile, deleteQuestionFile,
     getQuestionComments, createQuestionComment, updateQuestionComment, deleteQuestionComment,
-    getAttemptView, submitAttempt, getAttemptResult, saveAttemptDraft,
+    getAttemptView, submitAttempt, getAttemptResult, saveAttemptDraft, getStudentAttemptView,
     getMyAchievements, markAchievementSeen
 };
 

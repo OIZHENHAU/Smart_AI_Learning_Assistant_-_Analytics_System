@@ -24,6 +24,15 @@ const ProblemSetAttempt = {
         return rows[0];
     },
 
+    //An approved student of the class, or undefined.
+    async getClassStudent(classId, userId) {
+        const [rows] = await db.execute(
+            `SELECT u.id, u.username FROM class_members m JOIN users u ON u.id = m.user_id
+             WHERE m.class_id = ? AND m.user_id = ? AND m.status = 'approved'`, [classId, userId]
+        );
+        return rows[0];
+    },
+
     //Every question of a published set in the shape the student sees, WITHOUT any answer:
     //  mcq        -> options without is_correct
     //  fill_blank -> the passage with its blanks emptied, plus the blank words shuffled into a word bank
