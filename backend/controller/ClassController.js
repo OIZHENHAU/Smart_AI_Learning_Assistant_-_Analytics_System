@@ -9,6 +9,8 @@ import { removeAnswerFiles } from '../config/problemSetAnswerUpload.js';
 import ProblemSetAttempt from '../models/ProblemSetAttempt.js';
 import ClassLevel from '../models/ClassLevel.js';
 import { removeLevelBadgeFiles } from '../config/classLevelBadgeUpload.js';
+import ClassVideo from '../models/ClassVideo.js';
+import { removeVideoFiles } from '../config/classVideoUpload.js';
 import { extractImageFilenames, deleteUnusedImages } from '../utils/AnnouncementImages.js';
 import {
     extractImageFilenames as extractDescriptionImages,
@@ -254,6 +256,7 @@ export const deleteClass = async (req, res, next) => {
         const documentFiles = await ClassDocument.getFileNamesByClass(classroom.id);
         const badgeFiles = await ProblemSet.getBadgeFileNamesByClass(classroom.id);
         const levelBadges = await ClassLevel.getBadgeFileNamesByClass(classroom.id);
+        const videoFiles = await ClassVideo.getFileNamesByClass(classroom.id);
         const descriptions = await ProblemSet.getDescriptionsByClass(classroom.id);
         const questionFiles = await ProblemSet.getFileNamesByClass(classroom.id);
         const answerFiles = await ProblemSetAttempt.getFileNamesByClass(classroom.id);
@@ -262,6 +265,7 @@ export const deleteClass = async (req, res, next) => {
         await removeClassDocumentFiles(documentFiles);
         await Promise.all(badgeFiles.map(removeBadgeFile));
         await removeLevelBadgeFiles(levelBadges);
+        await removeVideoFiles(videoFiles);
         await deleteUnusedDescriptionImages([...new Set(descriptions.flatMap((d) => extractDescriptionImages(d)))]);
         await removeQuestionFiles(questionFiles);
         await removeAnswerFiles(answerFiles);

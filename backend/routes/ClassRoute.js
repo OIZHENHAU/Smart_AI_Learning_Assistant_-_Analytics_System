@@ -64,6 +64,11 @@ import { getMyAchievements, markAchievementSeen } from '../controller/ProblemSet
 import { getClassLeaderboard } from '../controller/ClassLeaderboardController.js';
 import { getClassLevels, saveClassSettings, generateClassCode } from '../controller/ClassSettingsController.js';
 import uploadLevelBadges from '../config/classLevelBadgeUpload.js';
+import { handleVideoUpload } from '../config/classVideoUpload.js';
+import {
+    getVideos, createVideo, getVideo, saveVideo, deleteVideo, markVideoWatched,
+    getVideoComments, createVideoComment, updateVideoComment, deleteVideoComment
+} from '../controller/ClassVideoController.js';
 import {
     getQuestionComments,
     createQuestionComment,
@@ -146,6 +151,20 @@ router.get('/:id/leaderboard', everyone, getClassLeaderboard);
 router.get('/:id/levels', everyone, getClassLevels);
 router.post('/:id/class-code', staffOnly, generateClassCode);
 router.put('/:id/settings', staffOnly, uploadLevelBadges.any(), saveClassSettings);
+
+//Anyone in the class can watch the published videos and comment; only lecturer, parents and admin can create, edit and delete.
+//Class access is checked by requireClassManager before multer accepts the upload.
+router.get('/:id/videos', everyone, getVideos);
+router.post('/:id/videos', staffOnly, createVideo);
+router.get('/:id/videos/:videoId', everyone, getVideo);
+router.put('/:id/videos/:videoId', staffOnly, requireClassManager, handleVideoUpload, saveVideo);
+router.delete('/:id/videos/:videoId', staffOnly, deleteVideo);
+router.post('/:id/videos/:videoId/watched', everyone, markVideoWatched);
+
+router.get('/:id/videos/:videoId/comments', everyone, getVideoComments);
+router.post('/:id/videos/:videoId/comments', everyone, createVideoComment);
+router.put('/:id/videos/:videoId/comments/:commentId', everyone, updateVideoComment);
+router.delete('/:id/videos/:videoId/comments/:commentId', everyone, deleteVideoComment);
 router.get('/:id/problem-sets/:setId/attempt/result', everyone, getAttemptResult);
 
 //Private lecturer–student conversations on each question; the controller decides who can see which.

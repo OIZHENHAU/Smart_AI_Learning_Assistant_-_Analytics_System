@@ -39,7 +39,9 @@ import StudentAttemptResultPage from './pages/Classes/StudentAttemptResultPage';
 import ClassSubmissionsPage from './pages/Classes/ClassSubmissionsPage';
 import SubmissionGradingPage from './pages/Classes/SubmissionGradingPage';
 import ClassLeaderboardPage from './pages/Classes/ClassLeaderboardPage';
-import { Video, BookOpen, Users, Home, MessageSquare } from 'lucide-react';
+import ClassVideosPage from './pages/Classes/ClassVideosPage';
+import ClassVideoPage from './pages/Classes/ClassVideoPage';
+import { BookOpen, Users, Home, MessageSquare } from 'lucide-react';
 
 
 const App = () => {
@@ -96,7 +98,8 @@ const App = () => {
                         <Route path='problem-sets/:setId' element={<ProblemSetBuilderPage/>}/>
                         <Route path='problem-sets/:setId/attempt' element={<StudentAttemptPage/>}/>
                         <Route path='problem-sets/:setId/attempt/result' element={<StudentAttemptResultPage/>}/>
-                        <Route path='video' element={<ClassSectionPage title='Video' description='Lecture videos for this class.' icon={Video}/>}/>
+                        <Route path='video' element={<ClassVideosPage/>}/>
+                        <Route path='video/:videoId' element={<ClassVideoPage/>}/>
                         <Route path='settings' element={<ClassSettingsPage/>}/>
                         <Route path='permission' element={<ClassPermissionPage/>}/>
                         <Route path='submission' element={<ClassSubmissionsPage/>}/>
