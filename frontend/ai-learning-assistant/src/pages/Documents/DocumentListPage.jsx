@@ -252,7 +252,6 @@ const DocumentListPage = () => {
                                         </button>
                                     ))}
                                 </div>
-                                <p className="text-xs text-slate-400 mt-1.5">AI responses (chat, summary, quiz) will be generate in this language.</p>
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1">File</label>

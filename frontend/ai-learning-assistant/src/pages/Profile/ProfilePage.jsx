@@ -91,8 +91,8 @@ const ProfilePage = () => {
             toast.error("Please choose a JPG, PNG, GIF or WEBP picture.");
             return;
         }
-        if (file.size > 2 * 1024 * 1024) {
-            toast.error("The picture must be 2MB or smaller.");
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("The picture must be 5MB or smaller.");
             return;
         }
         setImageBusy(true);
@@ -217,7 +217,7 @@ const ProfilePage = () => {
                                 </button>
                             )}
                         </div>
-                        <p className="text-xs text-slate-400 mt-2">JPG, PNG, GIF or WEBP, up to 2MB.</p>
+                        <p className="text-xs text-slate-400 mt-2">JPG, PNG, GIF or WEBP, up to 5MB.</p>
                     </div>
                 </div>
             </div>

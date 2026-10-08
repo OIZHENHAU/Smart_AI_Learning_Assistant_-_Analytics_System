@@ -41,14 +41,14 @@ const upload = multer({
         if (ok) cb(null, true);
         else cb(new Error("Only JPG, PNG, GIF or WEBP images are allowed."), false);
     },
-    limits: { fileSize: 2 * 1024 * 1024, files: 1 } //2MB
+    limits: { fileSize: 5 * 1024 * 1024, files: 1 } //5MB
 }).single('image');
 
 //Turns an upload problem (wrong type, too big) into a 400 with a readable message instead of a 500.
 export const handleProfileImageUpload = (req, res, next) => {
     upload(req, res, (error) => {
         if (!error) return next();
-        const message = error.code === 'LIMIT_FILE_SIZE' ? "The picture must be 2MB or smaller." : error.message;
+        const message = error.code === 'LIMIT_FILE_SIZE' ? "The picture must be 5MB or smaller." : error.message;
         res.status(400).json({ success: false, error: message, statusCode: 400 });
     });
 };

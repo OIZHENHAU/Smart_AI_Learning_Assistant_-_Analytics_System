@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Spinner from '../../components/common/Spinner';
+import ProgressAvatar from '../../components/common/ProgressAvatar';
+import Pagination from '../../components/common/Pagination';
 import mainDashboardService from '../../services/DashboardService';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import { FileText, BookOpen, Upload, Languages, Trophy, Star, Calendar, Bell, TrendingUp, Clock, Award } from 'lucide-react';
+import { Upload, Languages, Calendar, Bell, TrendingUp, Clock, Award } from 'lucide-react';
 import moment from 'moment';
 
 const features = [
@@ -46,25 +48,47 @@ const features = [
     },
 ];
 
+//What each kind of activity says and where its "View" leads.
+const ACTIVITY = {
+    document_uploaded: { label: 'Uploaded Document', path: (a) => `/documents/${a.item_id}` },
+    flashcards_created: { label: 'Created Flashcards', path: (a) => `/documents/${a.document_id}/flashcards` },
+    quiz_attempted: { label: 'Attempted Quiz', path: (a) => `/quizzes/${a.item_id}` },
+    quiz_finished: { label: 'Finished Quiz', path: (a) => `/quizzes/${a.item_id}/results` },
+    fill_blank_attempted: { label: 'Attempted Fill-In Questions', path: (a) => `/fill-in-the-blank/${a.item_id}` },
+    fill_blank_finished: { label: 'Finished Fill-In Questions', path: (a) => `/fill-in-the-blank/${a.item_id}/results` }
+};
+
+//"Today, 21:41:10", "Yesterday, 09:02:44", or the full date for anything older.
+const formatWhen = (value) => moment(value).calendar(null, {
+    sameDay: '[Today], HH:mm:ss',
+    lastDay: '[Yesterday], HH:mm:ss',
+    lastWeek: 'D MMM YYYY, HH:mm:ss',
+    sameElse: 'D MMM YYYY, HH:mm:ss'
+});
+
+const Stat = ({ label, value }) => (
+    <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
+        <p className="text-xs tracking-wide text-slate-500 uppercase">{label}</p>
+        <p className="text-2xl text-slate-900 mt-1">{value}</p>
+    </div>
+);
+
 const DashboardPage = () => {
     const { user } = useAuth();
-    const [mainDashboardData, setMainDashboardData] = useState(null);
+    const [dashboard, setDashboard] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [activityPage, setActivityPage] = useState(1);
 
+    //Runs on mount, then again whenever the Recent Activity page changes (the spinner only shows the first time).
     useEffect(() => {
-        const fetchMainDashboardData = async () => {
-            try {
-                const data = await mainDashboardService.getMainDashboard();
-                setMainDashboardData(data);
-            } catch (error) {
+        mainDashboardService.getMainDashboard(activityPage)
+            .then((result) => setDashboard(result.data))
+            .catch((error) => {
                 toast.error('Fail to fetch the main dashboard data at the page.');
                 console.error(error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchMainDashboardData();
-    }, []);
+            })
+            .finally(() => setLoading(false));
+    }, [activityPage]);
 
     if (loading) {
         return (
@@ -74,91 +98,28 @@ const DashboardPage = () => {
         );
     }
 
-    const data = mainDashboardData?.data || {};
-    const recentDocuments = mainDashboardData?.recent_document || [];
-    const recentQuizzes = mainDashboardData?.recent_quizzes || [];
-
-    const stats = [
-        {
-            label: 'Uploaded Document',
-            value: data.total_document ?? 0,
-            icon: BookOpen,
-            iconBg: 'bg-blue-100',
-            iconColor: 'text-blue-500',
-        },
-        {
-            label: 'Quiz Taken',
-            value: data.total_quiz ?? 0,
-            icon: FileText,
-            iconBg: 'bg-green-100',
-            iconColor: 'text-green-500',
-        },
-        {
-            label: 'Total points',
-            value: data.total_points ?? 0,
-            icon: Star,
-            iconBg: 'bg-purple-100',
-            iconColor: 'text-purple-500',
-        },
-        {
-            label: 'place in the leaderboard',
-            value: data.leaderboard_rank ? `${data.leaderboard_rank}th` : 'N/A',
-            icon: Trophy,
-            iconBg: 'bg-orange-100',
-            iconColor: 'text-orange-500',
-            smallValue: true,
-        },
-    ];
-
-    const activities = [
-        ...recentDocuments.map(doc => ({
-            id: `doc-${doc.id}`,
-            description: `Accessed Document: ${doc.title}`,
-            timestamp: doc.last_accessed,
-            link: `/documents/${doc.id}`,
-        })),
-        ...recentQuizzes.map(quiz => ({
-            id: `quiz-${quiz.id}`,
-            description: `Attempted Quiz: ${quiz.title}`,
-            timestamp: quiz.last_attempt,
-            link: `/quizzes/${quiz.id}/results`,
-        })),
-    ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-
-    const username = user?.username || user?.name || 'Learner';
-    const initial = username.charAt(0).toUpperCase();
+    //The user's own app-wide level and experience (from quizzes and fill-in questions), not a class's.
+    const progress = dashboard?.progress || { level: 0, experience: 0, achievements: 0, xpToNext: null, percent: 0 };
+    const activities = (dashboard?.activities || []).filter((activity) => ACTIVITY[activity.action]);
+    const username = dashboard?.profile?.username || user?.username || 'Learner';
+    const displayName = username;
 
     return (
         <div className="max-w-6xl mx-auto space-y-6">
-            {/* Welcome Header */}
-            <div className="flex items-center gap-4">
-                <div className="relative shrink-0">
-                    <div className="w-16 h-16 rounded-full bg-purple-200 flex items-center justify-center text-purple-700 text-2xl font-bold border-4 border-white shadow-md">
-                        {initial}
-                    </div>
-                    <div className="absolute -bottom-1 -left-1 w-7 h-7 rounded-full bg-slate-700 text-white text-xs font-bold flex items-center justify-center border-2 border-white">
-                        {data.level ?? 1}
+            {/* Welcome card */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center gap-8">
+                <ProgressAvatar image={dashboard?.profile?.profile_image ?? user?.profileImage} percent={progress.percent} badge={progress.experience} />
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-bold text-slate-900 break-words">Welcome Back, {displayName}!</h1>
+                    <p className="text-sm text-slate-700 mt-1">
+                        {progress.xpToNext === null ? 'You have reached the highest level.' : `${progress.xpToNext} XP to the next level.`}
+                    </p>
+                    <div className="flex flex-wrap gap-3 mt-3">
+                        <Stat label="Achievements" value={progress.achievements} />
+                        <Stat label="Level" value={progress.level} />
+                        <Stat label="Experience" value={progress.experience} />
                     </div>
                 </div>
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Welcome back, {username}!</h1>
-                    <p className="text-sm text-slate-500">{data.xp_to_next_level ?? 0} XP to the next level</p>
-                </div>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {stats.map((stat, i) => (
-                    <div key={i} className="h-27 bg-white border border-slate-200 rounded-2xl flex items-center gap-4 shadow-xl shadow-slate-200/50 p-6 hover:shadow-2xl hover:shadow-slate-300/50 transition-all duration-200 hover:translate-y-1">
-                        <div className={`w-12 h-12 rounded-xl ${stat.iconBg} flex items-center justify-center shrink-0`}>
-                            <stat.icon className={`w-6 h-6 ${stat.iconColor}`} strokeWidth={2} />
-                        </div>
-                        <div>
-                            <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
-                            <div className="text-xs text-slate-500 leading-tight">{stat.label}</div>
-                        </div>
-                    </div>
-                ))}
             </div>
 
             {/* Features */}
@@ -179,29 +140,33 @@ const DashboardPage = () => {
 
             {/* Recent Activity */}
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div className="flex items-center gap-3 mb-5">
+                <div className="flex items-center gap-3 pb-4 mb-1 border-b border-slate-200">
                     <Clock className="w-5 h-5 text-slate-500" strokeWidth={2} />
                     <h2 className="text-lg font-bold text-slate-900">Recent Activity</h2>
                 </div>
 
                 {activities.length > 0 ? (
                     <div className="divide-y divide-slate-100">
-                        {activities.slice(0, 5).map((activity) => (
-                            <div key={activity.id} className="flex items-center justify-between py-4">
-                                <div className="flex items-start gap-3">
-                                    <div className="w-2.5 h-2.5 rounded-full bg-purple-500 mt-1.5 shrink-0" />
-                                    <div>
-                                        <p className="text-sm font-semibold text-slate-900">{activity.description}</p>
-                                        <p className="text-xs text-slate-400 mt-0.5">
-                                            {moment(activity.timestamp).format('Today, HH:mm:ss')}
-                                        </p>
+                        {activities.map((activity) => {
+                            const kind = ACTIVITY[activity.action];
+                            return (
+                                <div key={`${activity.action}-${activity.item_id}`} className="flex items-center justify-between py-4">
+                                    <div className="flex items-start gap-3 min-w-0">
+                                        <div className="w-2.5 h-2.5 rounded-full bg-purple-500 mt-1.5 shrink-0" />
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-semibold text-slate-900 break-words">{kind.label}: {activity.title}</p>
+                                            <p className="text-xs text-slate-400 mt-0.5">{formatWhen(activity.happened_at)}</p>
+                                        </div>
                                     </div>
+                                    <Link to={kind.path(activity)} className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-colors shrink-0 ml-4">
+                                        View
+                                    </Link>
                                 </div>
-                                <Link to={activity.link} className="text-sm font-semibold text-purple-500 hover:text-purple-700 shrink-0 ml-4">
-                                    View
-                                </Link>
-                            </div>
-                        ))}
+                            );
+                        })}
+                        <div className="pt-5">
+                            <Pagination page={activityPage} totalPages={dashboard?.activity_pages || 1} onChange={setActivityPage} />
+                        </div>
                     </div>
                 ) : (
                     <div className="text-center py-10">

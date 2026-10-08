@@ -6,7 +6,7 @@ import moment from 'moment';
 import classService from '../../services/ClassService';
 import Spinner from '../../components/common/Spinner';
 import UserAvatar from '../../components/common/UserAvatar';
-import ProgressAvatar from '../../components/classes/Home/ProgressAvatar';
+import ProgressAvatar from '../../components/common/ProgressAvatar';
 import { formatPoints } from '../../utils/formatPoints';
 
 const Stat = ({ label, value, to }) => {

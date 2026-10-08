@@ -1,5 +1,5 @@
 import React from 'react';
-import UserAvatar from '../../common/UserAvatar';
+import UserAvatar from './UserAvatar';
 
 const SIZE = 168;
 const STROKE = 6;
