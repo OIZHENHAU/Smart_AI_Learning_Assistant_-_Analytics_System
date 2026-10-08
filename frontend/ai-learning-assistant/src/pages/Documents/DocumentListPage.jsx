@@ -14,6 +14,8 @@ const LANGUAGES = [
     { code: 'ta', label: 'தமிழ்', flag: 'IN' }
 ];
 
+const FILTER_INPUT = 'w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400';
+
 const DocumentListPage = () => {
     const navigate = useNavigate();
     const [documents, setDocuments] = useState([]);
@@ -28,6 +30,19 @@ const DocumentListPage = () => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [selectedDocument, setSelectedDocument] = useState(null);
+
+    const [search, setSearch] = useState("");
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+    const hasFilters = search || startDate || endDate;
+
+    //All the user's documents are already loaded, so the search bar filters them here on the page.
+    const term = search.trim().toLowerCase();
+    const visibleDocuments = documents.filter((doc) => {
+        const matchesText = !term || (doc.title || "").toLowerCase().includes(term) || (doc.file_name || "").toLowerCase().includes(term);
+        const day = doc.upload_date ? moment(doc.upload_date).format("YYYY-MM-DD") : "";
+        return matchesText && (!startDate || day >= startDate) && (!endDate || day <= endDate);
+    });
 
     const fetchDocuments = async () => {
         try {
@@ -144,9 +159,21 @@ const DocumentListPage = () => {
             );
         }
 
+        if (visibleDocuments.length === 0) {
+            return (
+                <div className="flex flex-col items-center justify-center py-24 text-center">
+                    <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mb-4">
+                        <FileText className="w-8 h-8 text-purple-400" />
+                    </div>
+                    <h3 className="text-lg font-medium text-slate-700 mb-1">No matching documents</h3>
+                    <p className="text-slate-400 text-sm">Try changing your search.</p>
+                </div>
+            );
+        }
+
         return (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {documents.map((doc) => (
+                {visibleDocuments.map((doc) => (
                     <div
                         key={doc.id}
                         onClick={() => navigate(`/documents/${doc.id}`)}
@@ -208,6 +235,23 @@ const DocumentListPage = () => {
                         </button>
                     )}
                 </div>
+
+                {(documents.length > 0 || hasFilters) && (
+                    <div className="flex flex-wrap items-end gap-4 w-full mb-8">
+                        <div className="flex-1 min-w-[220px] flex flex-col gap-1.5">
+                            <label htmlFor="document-search" className="text-sm font-medium text-slate-700">Title or File Name:</label>
+                            <input id="document-search" type="text" value={search} onChange={(e) => setSearch(e.target.value)} className={FILTER_INPUT} />
+                        </div>
+                        <div className="flex-[1.4] min-w-[280px] flex flex-col gap-1.5">
+                            <span className="text-sm font-medium text-slate-700">Created At:</span>
+                            <div className="flex items-center gap-2">
+                                <input type="date" aria-label="From date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={FILTER_INPUT} />
+                                <span className="text-sm text-slate-500 shrink-0">to</span>
+                                <input type="date" aria-label="To date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={FILTER_INPUT} />
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {renderContent()}
             </div>

@@ -9,6 +9,8 @@ import QuizCard from '../../components/quizzes/QuizCard';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 
+const FILTER_INPUT = 'w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400';
+
 const QuizListPage = () => {
     const [loading, setLoading] = useState(true);
     const [quizzes, setQuizzes] = useState([]);
@@ -17,6 +19,21 @@ const QuizListPage = () => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [selectedQuiz, setSelectedQuiz] = useState(null);
+
+    const [search, setSearch] = useState("");
+    const [status, setStatus] = useState("all"); // all | attempted | not_attempted
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+
+    //All the user's quizzes are already loaded, so the search bar filters them here on the page.
+    //A quiz counts as attempted once it has been completed (the card then shows "View Results").
+    const term = search.trim().toLowerCase();
+    const visibleQuizzes = quizzes.filter((quiz) => {
+        const matchesText = !term || [quiz.title, quiz.document_title, quiz.file_name].some((text) => (text || "").toLowerCase().includes(term));
+        const matchesStatus = status === "all" || (status === "attempted") === !!quiz.completed_at;
+        const day = quiz.created_at ? moment(quiz.created_at).format("YYYY-MM-DD") : "";
+        return matchesText && matchesStatus && (!startDate || day >= startDate) && (!endDate || day <= endDate);
+    });
 
     const fetchAllQuizzes = async () => {
         try {
@@ -74,9 +91,13 @@ const QuizListPage = () => {
             );
         }
 
+        if (visibleQuizzes.length === 0) {
+            return <EmptyState title="No matching quizzes." description="Try changing your search." />;
+        }
+
         return (
             <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
-                {quizzes.map((quiz) => (
+                {visibleQuizzes.map((quiz) => (
                     <QuizCard
                         key={quiz.id}
                         quiz={quiz}
@@ -99,6 +120,31 @@ const QuizListPage = () => {
                     <p className='text-sm text-slate-500'>Review and retake quizzes generated from your documents.</p>
                 </div>
             </div>
+
+            {quizzes.length > 0 && (
+                <div className='flex flex-wrap items-end gap-4 w-full'>
+                    <div className='flex-1 min-w-[220px] flex flex-col gap-1.5'>
+                        <label htmlFor='quiz-search' className='text-sm font-medium text-slate-700'>Title or Document:</label>
+                        <input id='quiz-search' type='text' value={search} onChange={(e) => setSearch(e.target.value)} className={FILTER_INPUT} />
+                    </div>
+                    <div className='w-44 flex flex-col gap-1.5'>
+                        <label htmlFor='quiz-status' className='text-sm font-medium text-slate-700'>Status:</label>
+                        <select id='quiz-status' value={status} onChange={(e) => setStatus(e.target.value)} className={`${FILTER_INPUT} bg-white`}>
+                            <option value='all'>All</option>
+                            <option value='attempted'>Attempted</option>
+                            <option value='not_attempted'>Not attempted</option>
+                        </select>
+                    </div>
+                    <div className='flex-[1.4] min-w-[280px] flex flex-col gap-1.5'>
+                        <span className='text-sm font-medium text-slate-700'>Created At:</span>
+                        <div className='flex items-center gap-2'>
+                            <input type='date' aria-label='From date' value={startDate} onChange={(e) => setStartDate(e.target.value)} className={FILTER_INPUT} />
+                            <span className='text-sm text-slate-500 shrink-0'>to</span>
+                            <input type='date' aria-label='To date' value={endDate} onChange={(e) => setEndDate(e.target.value)} className={FILTER_INPUT} />
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {renderAllQuizzesContent()}
 
