@@ -25,19 +25,12 @@ const QuizListPage = () => {
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
 
-    //All the user's quizzes are already loaded, so the search bar filters them here on the page.
-    //A quiz counts as attempted once it has been completed (the card then shows "View Results").
-    const term = search.trim().toLowerCase();
-    const visibleQuizzes = quizzes.filter((quiz) => {
-        const matchesText = !term || [quiz.title, quiz.document_title, quiz.file_name].some((text) => (text || "").toLowerCase().includes(term));
-        const matchesStatus = status === "all" || (status === "attempted") === !!quiz.completed_at;
-        const day = quiz.created_at ? moment(quiz.created_at).format("YYYY-MM-DD") : "";
-        return matchesText && matchesStatus && (!startDate || day >= startDate) && (!endDate || day <= endDate);
-    });
+    const hasFilters = search || status !== "all" || startDate || endDate;
+    const visibleQuizzes = quizzes;
 
     const fetchAllQuizzes = async () => {
         try {
-            const data = await quizService.getAllQuizzes();
+            const data = await quizService.getAllQuizzes({ search, status, startDate, endDate });
             setQuizzes(Array.isArray(data?.data) ? data.data : []);
 
         } catch (error) {
@@ -49,9 +42,12 @@ const QuizListPage = () => {
         }
     }
 
+    //Runs on mount, then (debounced) whenever a filter changes.
     useEffect(() => {
-        fetchAllQuizzes();
-    }, []);
+        const timeout = setTimeout(fetchAllQuizzes, 400);
+        return () => clearTimeout(timeout);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search, status, startDate, endDate]);
 
     const handleDeleteRequest = (quiz) => {
         setSelectedQuiz(quiz);
@@ -82,7 +78,7 @@ const QuizListPage = () => {
             return <div className='flex justify-center py-12'><Spinner /></div>;
         }
 
-        if (quizzes.length === 0) {
+        if (quizzes.length === 0 && !hasFilters) {
             return (
                 <EmptyState
                     title="No quizzes created yet."
@@ -121,7 +117,7 @@ const QuizListPage = () => {
                 </div>
             </div>
 
-            {quizzes.length > 0 && (
+            {(quizzes.length > 0 || hasFilters) && (
                 <div className='flex flex-wrap items-end gap-4 w-full'>
                     <div className='flex-1 min-w-[220px] flex flex-col gap-1.5'>
                         <label htmlFor='quiz-search' className='text-sm font-medium text-slate-700'>Title or Document:</label>

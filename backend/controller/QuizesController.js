@@ -41,7 +41,8 @@ export const getQuizzesByDocument = async (req, res, next) => {
 export const getAllQuizzes = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const quizzes = await Quiz.getAllQuizzes({ userId });
+        const { search, status, startDate, endDate } = req.query; //the search bar's filters, all optional
+        const quizzes = await Quiz.getAllQuizzes({ userId, search, status, startDate, endDate });
 
         res.status(200).json({
             success: true,

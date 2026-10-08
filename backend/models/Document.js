@@ -40,22 +40,34 @@ const Document = {
         }
     },
 
-    async getAllDocuments(userId) {
+    //Optional filters: search (title or file name), startDate / endDate (the day it was uploaded, inclusive).
+    async getAllDocuments(userId, { search, startDate, endDate } = {}) {
         const connection = await db.getConnection();
 
         try {
+            let where = `WHERE d.user_id = ?`;
+            const params = [userId];
+
+            if (search && search.trim()) {
+                const term = `%${search.trim()}%`;
+                where += ` AND (d.title LIKE ? OR d.file_name LIKE ?)`;
+                params.push(term, term);
+            }
+            if (startDate) { where += ` AND DATE(d.upload_date) >= ?`; params.push(startDate); }
+            if (endDate) { where += ` AND DATE(d.upload_date) <= ?`; params.push(endDate); }
+
             const [rows] = await connection.execute(
-                `SELECT 
-                    d.*, 
+                `SELECT
+                    d.*,
                     COUNT(DISTINCT f.id) AS flashcardCount,
                     COUNT(DISTINCT q.id) AS quizCount
                  FROM documents d
                  LEFT JOIN flashcards f ON f.document_id = d.id
                  LEFT JOIN quizzes q ON q.document_id = d.id
-                 WHERE d.user_id = ?
+                 ${where}
                  GROUP BY d.id
                  ORDER BY d.last_accessed DESC
-                `, [userId]
+                `, params
             );
 
             return rows

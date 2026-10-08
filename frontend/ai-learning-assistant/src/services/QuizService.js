@@ -14,9 +14,10 @@ const getQuizzesForDocument = async (documentId) => {
     }
 };
 
-const getAllQuizzes = async () => {
+//filters = { search, status, startDate, endDate } (all optional); the server does the searching.
+const getAllQuizzes = async (filters = {}) => {
     try {
-        const response = await axiosInstance.get(API_PATHS.QUIZZES.GET_ALL_QUIZZES);
+        const response = await axiosInstance.get(API_PATHS.QUIZZES.GET_ALL_QUIZZES, { params: filters });
         return response.data;
 
     } catch (error) {

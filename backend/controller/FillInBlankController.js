@@ -39,7 +39,8 @@ export const getSetsByDocument = async (req, res, next) => {
 export const getAllSets = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const sets = await FillInBlank.getAllSets({ userId });
+        const { search, status, startDate, endDate } = req.query; //the search bar's filters, all optional
+        const sets = await FillInBlank.getAllSets({ userId, search, status, startDate, endDate });
 
         res.status(200).json({
             success: true,

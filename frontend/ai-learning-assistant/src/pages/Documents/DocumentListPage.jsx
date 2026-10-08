@@ -36,17 +36,12 @@ const DocumentListPage = () => {
     const [endDate, setEndDate] = useState("");
     const hasFilters = search || startDate || endDate;
 
-    //All the user's documents are already loaded, so the search bar filters them here on the page.
-    const term = search.trim().toLowerCase();
-    const visibleDocuments = documents.filter((doc) => {
-        const matchesText = !term || (doc.title || "").toLowerCase().includes(term) || (doc.file_name || "").toLowerCase().includes(term);
-        const day = doc.upload_date ? moment(doc.upload_date).format("YYYY-MM-DD") : "";
-        return matchesText && (!startDate || day >= startDate) && (!endDate || day <= endDate);
-    });
+    //The server does the searching; the list it returns is already the filtered one.
+    const visibleDocuments = documents;
 
     const fetchDocuments = async () => {
         try {
-            const data = await documentService.getAllDocuments();
+            const data = await documentService.getAllDocuments({ search, startDate, endDate });
             setDocuments(data);
 
         } catch (error) {
@@ -59,9 +54,12 @@ const DocumentListPage = () => {
         }
     };
 
+    //Runs on mount, then (debounced) whenever a filter changes.
     useEffect(() => {
-        fetchDocuments();
-    }, []);
+        const timeout = setTimeout(fetchDocuments, 400);
+        return () => clearTimeout(timeout);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search, startDate, endDate]);
 
     const handleFileChange = (x) => {
         const file = x.target.files[0];
@@ -140,7 +138,7 @@ const DocumentListPage = () => {
             );
         }
 
-        if (documents.length === 0) {
+        if (documents.length === 0 && !hasFilters) {
             return (
                 <div className="flex flex-col items-center justify-center py-24 text-center">
                     <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mb-4">
@@ -225,7 +223,7 @@ const DocumentListPage = () => {
                             <p className="text-sm text-slate-500">Manage your learning documents.</p>
                         </div>
                     </div>
-                    {documents.length > 0 && (
+                    {(documents.length > 0 || hasFilters) && (
                         <button
                             onClick={() => setIsUploadModalOpen(true)}
                             className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"

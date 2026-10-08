@@ -59,19 +59,29 @@ const FillInBlank = {
         return setId;
     },
 
-    async getAllSets({ userId }) {
-        const [sets] = await db.execute(
-            `
+    //Optional filters: search (set title, or its document's title / file name), status ('attempted' = completed,
+    //'not_attempted' = not completed yet), startDate / endDate (the day the set was created, inclusive).
+    async getAllSets({ userId, search, status, startDate, endDate }) {
+        let query = `
             SELECT fs.id, fs.title, fs.score, fs.total_questions, fs.completed_at, fs.created_at, fs.num_xp,
             d.title AS document_title, d.file_name, fs.duration_seconds
             FROM fill_blank_sets fs
             JOIN documents d
                 ON fs.document_id = d.id
-            WHERE fs.user_id = ?
-            ORDER BY fs.created_at DESC
-            `,
-            [userId]
-        );
+            WHERE fs.user_id = ?`;
+        const params = [userId];
+
+        if (search && search.trim()) {
+            const term = `%${search.trim()}%`;
+            query += ` AND (fs.title LIKE ? OR d.title LIKE ? OR d.file_name LIKE ?)`;
+            params.push(term, term, term);
+        }
+        if (status === 'attempted') query += ` AND fs.completed_at IS NOT NULL`;
+        if (status === 'not_attempted') query += ` AND fs.completed_at IS NULL`;
+        if (startDate) { query += ` AND DATE(fs.created_at) >= ?`; params.push(startDate); }
+        if (endDate) { query += ` AND DATE(fs.created_at) <= ?`; params.push(endDate); }
+
+        const [sets] = await db.execute(`${query} ORDER BY fs.created_at DESC`, params);
 
         return sets;
     },

@@ -109,7 +109,8 @@ export const uploadDocument = async (req, res, next) => {
 export const getAllDocuments = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const allDocuments = await Document.getAllDocuments(userId);
+        const { search, startDate, endDate } = req.query; //the search bar's filters, all optional
+        const allDocuments = await Document.getAllDocuments(userId, { search, startDate, endDate });
 
         res.status(200).json({
             success: true,

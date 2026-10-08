@@ -1,9 +1,10 @@
 import axiosInstance from "../utils/axiosInstance";
 import { API_PATHS } from "../utils/apiPath";
 
-const getAllDocuments = async () => {
+//filters = { search, startDate, endDate } (all optional); the server does the searching.
+const getAllDocuments = async (filters = {}) => {
     try {
-        const response = await axiosInstance.get(API_PATHS.DOCUMENT.GET_ALL_DOCUMENT);
+        const response = await axiosInstance.get(API_PATHS.DOCUMENT.GET_ALL_DOCUMENT, { params: filters });
         return response.data.data;
 
     } catch (error) {

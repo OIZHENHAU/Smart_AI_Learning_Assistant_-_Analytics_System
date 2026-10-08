@@ -12,9 +12,10 @@ const getSetsForDocument = async (documentId) => {
     }
 };
 
-const getAllSets = async () => {
+//filters = { search, status, startDate, endDate } (all optional); the server does the searching.
+const getAllSets = async (filters = {}) => {
     try {
-        const response = await axiosInstance.get(API_PATHS.FILL_IN_BLANK.GET_ALL_SETS);
+        const response = await axiosInstance.get(API_PATHS.FILL_IN_BLANK.GET_ALL_SETS, { params: filters });
         return response.data;
 
     } catch (error) {

@@ -67,19 +67,29 @@ const Quiz = {
         return quizId;
     },
 
-    async getAllQuizzes({userId}) {
-        const [quizzes] = await db.execute(
-            `
+    //Optional filters: search (quiz title, or its document's title / file name), status ('attempted' = completed,
+    //'not_attempted' = not completed yet), startDate / endDate (the day the quiz was created, inclusive).
+    async getAllQuizzes({userId, search, status, startDate, endDate}) {
+        let query = `
             SELECT q.id, q.title, q.score, q.total_questions, q.completed_at, q.created_at, q.num_xp,
             d.title AS document_title, d.file_name, q.duration_seconds
             FROM quizzes q
             JOIN documents d
                 ON q.document_id = d.id
-            WHERE q.user_id = ?
-            ORDER BY q.created_at DESC
-            `,
-            [userId]
-        );
+            WHERE q.user_id = ?`;
+        const params = [userId];
+
+        if (search && search.trim()) {
+            const term = `%${search.trim()}%`;
+            query += ` AND (q.title LIKE ? OR d.title LIKE ? OR d.file_name LIKE ?)`;
+            params.push(term, term, term);
+        }
+        if (status === 'attempted') query += ` AND q.completed_at IS NOT NULL`;
+        if (status === 'not_attempted') query += ` AND q.completed_at IS NULL`;
+        if (startDate) { query += ` AND DATE(q.created_at) >= ?`; params.push(startDate); }
+        if (endDate) { query += ` AND DATE(q.created_at) <= ?`; params.push(endDate); }
+
+        const [quizzes] = await db.execute(`${query} ORDER BY q.created_at DESC`, params);
 
         return quizzes;
     },

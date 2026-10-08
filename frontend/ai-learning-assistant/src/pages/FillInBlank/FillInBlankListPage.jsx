@@ -7,6 +7,8 @@ import FillInBlankCard from '../../components/fillInBlank/FillInBlankCard';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 
+const FILTER_INPUT = 'w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400';
+
 const FillInBlankListPage = () => {
     const [loading, setLoading] = useState(true);
     const [sets, setSets] = useState([]);
@@ -15,9 +17,18 @@ const FillInBlankListPage = () => {
     const [deleting, setDeleting] = useState(false);
     const [selectedSet, setSelectedSet] = useState(null);
 
+    const [search, setSearch] = useState("");
+    const [status, setStatus] = useState("all"); // all | attempted | not_attempted
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+
+    const hasFilters = search || status !== "all" || startDate || endDate;
+    //The server does the searching; the list it returns is already the filtered one.
+    const visibleSets = sets;
+
     const fetchAllSets = async () => {
         try {
-            const data = await fillInBlankService.getAllSets();
+            const data = await fillInBlankService.getAllSets({ search, status, startDate, endDate });
             setSets(Array.isArray(data?.data) ? data.data : []);
 
         } catch (error) {
@@ -29,9 +40,12 @@ const FillInBlankListPage = () => {
         }
     }
 
+    //Runs on mount, then (debounced) whenever a filter changes.
     useEffect(() => {
-        fetchAllSets();
-    }, []);
+        const timeout = setTimeout(fetchAllSets, 400);
+        return () => clearTimeout(timeout);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search, status, startDate, endDate]);
 
     const handleDeleteRequest = (set) => {
         setSelectedSet(set);
@@ -62,7 +76,7 @@ const FillInBlankListPage = () => {
             return <div className='flex justify-center py-12'><Spinner /></div>;
         }
 
-        if (sets.length === 0) {
+        if (sets.length === 0 && !hasFilters) {
             return (
                 <EmptyState
                     title="No fill-in-the-blank sets created yet."
@@ -71,9 +85,13 @@ const FillInBlankListPage = () => {
             );
         }
 
+        if (visibleSets.length === 0) {
+            return <EmptyState title="No matching fill-in-the-blank sets." description="Try changing your search." />;
+        }
+
         return (
             <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
-                {sets.map((set) => (
+                {visibleSets.map((set) => (
                     <FillInBlankCard
                         key={set.id}
                         set={set}
@@ -96,6 +114,31 @@ const FillInBlankListPage = () => {
                     <p className='text-sm text-slate-500'>Review and retake fill-in-the-blank sets generated from your documents.</p>
                 </div>
             </div>
+
+            {(sets.length > 0 || hasFilters) && (
+                <div className='flex flex-wrap items-end gap-4 w-full'>
+                    <div className='flex-1 min-w-[220px] flex flex-col gap-1.5'>
+                        <label htmlFor='set-search' className='text-sm font-medium text-slate-700'>Title or Document:</label>
+                        <input id='set-search' type='text' value={search} onChange={(e) => setSearch(e.target.value)} className={FILTER_INPUT} />
+                    </div>
+                    <div className='w-44 flex flex-col gap-1.5'>
+                        <label htmlFor='set-status' className='text-sm font-medium text-slate-700'>Status:</label>
+                        <select id='set-status' value={status} onChange={(e) => setStatus(e.target.value)} className={`${FILTER_INPUT} bg-white`}>
+                            <option value='all'>All</option>
+                            <option value='attempted'>Attempted</option>
+                            <option value='not_attempted'>Not attempted</option>
+                        </select>
+                    </div>
+                    <div className='flex-[1.4] min-w-[280px] flex flex-col gap-1.5'>
+                        <span className='text-sm font-medium text-slate-700'>Created At:</span>
+                        <div className='flex items-center gap-2'>
+                            <input type='date' aria-label='From date' value={startDate} onChange={(e) => setStartDate(e.target.value)} className={FILTER_INPUT} />
+                            <span className='text-sm text-slate-500 shrink-0'>to</span>
+                            <input type='date' aria-label='To date' value={endDate} onChange={(e) => setEndDate(e.target.value)} className={FILTER_INPUT} />
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {renderAllSetsContent()}
 
