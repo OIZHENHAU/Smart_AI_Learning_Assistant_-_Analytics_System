@@ -26,7 +26,6 @@ import SchedulingPage from './pages/Scheduling/SchedulingPage';
 import UserManagementPage from './pages/Admin/UserManagementPage';
 import ClassListPage from './pages/Classes/ClassListPage';
 import ClassLayout from './pages/Classes/ClassLayout';
-import ClassSectionPage from './pages/Classes/ClassSectionPage';
 import ClassPermissionPage from './pages/Classes/ClassPermissionPage';
 import ClassSettingsPage from './pages/Classes/ClassSettingsPage';
 import ClassAnnouncementPage from './pages/Classes/ClassAnnouncementPage';
@@ -46,7 +45,7 @@ import ClassCommentsPage from './pages/Classes/ClassCommentsPage';
 import StudentDraftViewPage from './pages/Classes/StudentDraftViewPage';
 import ClassUsersPage from './pages/Classes/ClassUsersPage';
 import ClassUserProfilePage from './pages/Classes/ClassUserProfilePage';
-import { Home } from 'lucide-react';
+import ClassHomePage from './pages/Classes/ClassHomePage';
 
 
 const App = () => {
@@ -91,7 +90,7 @@ const App = () => {
                     <Route path='/classes' element={<ClassListPage/>}/>
                     <Route path='/classes/:classId' element={<ClassLayout/>}>
                         <Route index element={<Navigate to='announcement' replace/>}/>
-                        <Route path='home' element={<ClassSectionPage title='Home' description='An overview of this class.' icon={Home}/>}/>
+                        <Route path='home' element={<ClassHomePage/>}/>
                         <Route path='announcement' element={<ClassAnnouncementPage/>}/>
                         <Route path='lesson-plan' element={<ClassLessonPlansPage/>}/>
                         <Route path='documents' element={<ClassDocumentsPage/>}/>

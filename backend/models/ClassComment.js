@@ -10,7 +10,7 @@ const localDay = (value) => {
 };
 const toMessage = (row) => ({
     id: row.id, parent_id: row.parent_id ?? null, author_id: row.author_id, author_name: row.author_name,
-    title: row.title ?? null, content: row.content, created_at: row.created_at, updated_at: row.updated_at
+    author_role: row.author_role ?? null, title: row.title ?? null, content: row.content, created_at: row.created_at, updated_at: row.updated_at
 });
 
 //Every comment in a class, from problem-set questions, videos and documents, as one list of conversations.
@@ -19,7 +19,7 @@ const ClassComment = {
     //One conversation per student per question.
     async questionThreads(classId, viewerId, canManage) {
         const [rows] = await db.execute(
-            `SELECT c.id, c.parent_id, c.student_id, c.author_id, u.username AS author_name, c.content, c.created_at, c.updated_at,
+            `SELECT c.id, c.parent_id, c.student_id, c.author_id, u.username AS author_name, u.role AS author_role, c.content, c.created_at, c.updated_at,
                     q.id AS question_id, q.position, q.title AS question_title, p.id AS set_id, p.title AS set_title,
                     s.username AS student_name, a.id AS attempt_id
              FROM problem_set_question_comments c
@@ -51,7 +51,7 @@ const ClassComment = {
     //Student: one card per video with the public comments and their own private conversation together.
     async videoThreads(classId, viewerId, canManage) {
         const [rows] = await db.execute(
-            `SELECT c.id, c.author_id, u.username AS author_name, c.student_id, s.username AS student_name, c.visibility,
+            `SELECT c.id, c.author_id, u.username AS author_name, u.role AS author_role, c.student_id, s.username AS student_name, c.visibility,
                     c.content, c.created_at, c.updated_at, v.id AS video_id, v.title AS video_title, o.username AS owner_name
              FROM class_video_comments c
              JOIN users u ON u.id = c.author_id

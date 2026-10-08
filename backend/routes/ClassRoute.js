@@ -61,6 +61,7 @@ import {
 import { getAttemptView, submitAttempt, getAttemptResult, saveAttemptDraft, getStudentAttemptView } from '../controller/ProblemSetAttemptController.js';
 import { getClassComments } from '../controller/ClassCommentController.js';
 import { getClassUsers, getClassUserProfile } from '../controller/ClassUserController.js';
+import { getClassHome } from '../controller/ClassHomeController.js';
 import { getSubmissions, getSubmissionForGrading, gradeSubmission, saveGradingDraft } from '../controller/ProblemSetSubmissionController.js';
 import { getMyAchievements, markAchievementSeen } from '../controller/ProblemSetAchievementController.js';
 import { getClassLeaderboard } from '../controller/ClassLeaderboardController.js';
@@ -142,6 +143,9 @@ router.get('/:id/problem-sets/:setId/students/:studentId/attempt', staffOnly, ge
 
 //Every comment in the class the caller may see (problem sets, videos and documents)
 router.get('/:id/comments', everyone, getClassComments);
+
+//Home page: the caller's own card, what is waiting for them and the class's latest activity
+router.get('/:id/home', everyone, getClassHome);
 
 //Users page: everyone in the class can see the students and open a student's achievements
 router.get('/:id/users', everyone, getClassUsers);

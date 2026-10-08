@@ -135,6 +135,7 @@ export const API_PATHS = {
         VIDEO_WATCHED: (classId, videoId) => `/api/classes/${classId}/videos/${videoId}/watched`,
         VIDEO_COMMENTS: (classId, videoId) => `/api/classes/${classId}/videos/${videoId}/comments`,
         VIDEO_COMMENT_BY_ID: (classId, videoId, commentId) => `/api/classes/${classId}/videos/${videoId}/comments/${commentId}`,
+        HOME: (classId) => `/api/classes/${classId}/home`,
         COMMENTS: (classId) => `/api/classes/${classId}/comments`,
         USERS: (classId) => `/api/classes/${classId}/users`,
         USER_BY_ID: (classId, userId) => `/api/classes/${classId}/users/${userId}`,

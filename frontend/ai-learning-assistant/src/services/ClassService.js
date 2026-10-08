@@ -171,8 +171,19 @@ const saveClassSettings = async (classId, formData) => {
     }
 };
 
+const getHome = async (classId) => {
+    try {
+        const response = await axiosInstance.get(API_PATHS.CLASS.HOME(classId));
+        return response.data;
+
+    } catch (error) {
+        console.error("Fail to get the class home at the service due to: " + error);
+        throw error.response?.data || error;
+    }
+};
+
 const classService = {
-    getAllClasses, findClassByCode, getClassWorkspace, createClass, updateClass, deleteClass, joinClass,
+    getHome, getAllClasses, findClassByCode, getClassWorkspace, createClass, updateClass, deleteClass, joinClass,
     getClassMembers, approveClassMember, deactivateClassMember, removeClassMember, getClassLeaderboard,
     getClassLevels, generateClassCode, saveClassSettings
 };
