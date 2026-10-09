@@ -185,7 +185,6 @@ export const postAllUnlockFeatures = async (req, res, next) => {
             { feature_name: 'AI Hints', feature_description: 'Get hints from AI when answering quiz', point_needed: 5, limit_number: 5, specific_type: "hint", main_type: "quiz", specific_number: 0 },
             { feature_name: 'Score Shield', feature_description: 'Protect your points from losing.', point_needed: 10, limit_number: 5, specific_type: "block", main_type: "quiz", specific_number: 0 },
             { feature_name: 'Extra Attempt', feature_description: 'Allow an extra attempt of quiz.', point_needed: 30, limit_number: 3, specific_type: "extra attempt", main_type: "quiz", specific_number: 1 },
-            { feature_name: 'Stop Timer', feature_description: 'Stop the quiz time for 10 seconds.', point_needed: 30, limit_number: 3, specific_type: "stop", main_type: "quiz", specific_number: 10 },
             { feature_name: 'Flashcards', feature_description: 'Unlock flashcards on any documents.', point_needed: 8, limit_number: 5, specific_type: "flashcards", main_type: "flashcards", specific_number: 0 },
             { feature_name: 'Fill-In The Blank Question', feature_description: 'Unlock flashcards on any documents.', point_needed: 8, limit_number: 5, specific_type: "fill-in-blank", main_type: "fill-in-blank", specific_number: 0 }
         ];

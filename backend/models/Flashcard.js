@@ -65,14 +65,26 @@ const Flashcard = {
         return result;
     },
 
-    async getAllFlashcards(userId) {
+    //Optional filters: search (the document's title or file name), startDate / endDate (the day the set was created, inclusive).
+    async getAllFlashcards(userId, { search, startDate, endDate } = {}) {
+        let where = `WHERE f.user_id = ?`;
+        const params = [userId];
+
+        if (search && search.trim()) {
+            const term = `%${search.trim()}%`;
+            where += ` AND (d.title LIKE ? OR d.file_name LIKE ?)`;
+            params.push(term, term);
+        }
+        if (startDate) { where += ` AND DATE(f.created_at) >= ?`; params.push(startDate); }
+        if (endDate) { where += ` AND DATE(f.created_at) <= ?`; params.push(endDate); }
+
         const [flashcards] = await db.execute(
             `SELECT f.id, f.document_id, f.created_at, d.title
              FROM flashcards f
              JOIN documents d ON f.document_id = d.id
-             WHERE f.user_id = ?
+             ${where}
              ORDER BY f.created_at DESC`,
-             [userId]
+             params
         );
 
         const result = [];

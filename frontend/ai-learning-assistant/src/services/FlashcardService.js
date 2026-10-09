@@ -12,9 +12,10 @@ const getFlashcardDocument = async (id) => {
     }
 };
 
-const getAllFlashcards = async () => {
+//filters = { search, startDate, endDate } (all optional); the server does the searching.
+const getAllFlashcards = async (filters = {}) => {
     try {
-        const response = await axiosInstance.get(API_PATHS.FLASHCARD.GET_ALL_FLASHCARD);
+        const response = await axiosInstance.get(API_PATHS.FLASHCARD.GET_ALL_FLASHCARD, { params: filters });
         return response.data;
 
     } catch (error) {

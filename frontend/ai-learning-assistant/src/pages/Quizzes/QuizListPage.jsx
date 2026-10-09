@@ -21,7 +21,7 @@ const QuizListPage = () => {
     const [selectedQuiz, setSelectedQuiz] = useState(null);
 
     const [search, setSearch] = useState("");
-    const [status, setStatus] = useState("all"); // all | attempted | not_attempted
+    const [status, setStatus] = useState("all");
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
 
@@ -42,11 +42,9 @@ const QuizListPage = () => {
         }
     }
 
-    //Runs on mount, then (debounced) whenever a filter changes.
     useEffect(() => {
         const timeout = setTimeout(fetchAllQuizzes, 400);
         return () => clearTimeout(timeout);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search, status, startDate, endDate]);
 
     const handleDeleteRequest = (quiz) => {

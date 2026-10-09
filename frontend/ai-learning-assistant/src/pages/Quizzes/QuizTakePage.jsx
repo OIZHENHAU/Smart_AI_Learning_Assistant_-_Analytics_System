@@ -1,11 +1,10 @@
-import React, {useState, useEffect, useMemo } from "react";
+import React, {useState, useEffect } from "react";
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, CheckCircle2, Snowflake, Shield, Lightbulb, Lock, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle2, Shield, Lightbulb, Lock, ShieldCheck } from "lucide-react";
 import PageHeader from '../../components/common/PageHeader';
 import Spinner from '../../components/common/Spinner';
 import toast from 'react-hot-toast';
 import Button from "../../components/common/Button";
-import CountDownTimer from '../../components/common/CountdownTimer';
 import Modal from '../../components/common/Modal';
 import achievementService from "../../services/AchievementService";
 import quizService from "../../services/QuizService";
@@ -18,9 +17,6 @@ const QuizTakePage = () => {
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [selectedAnswers, setSelectedAnswers] = useState({});
     const [submitting, setSubmitting] = useState(false);
-    const [totalSeconds, setTotalSeconds] = useState(null);
-    const [timeExpired, setTimeExpired] = useState(false);
-    const [isTimerFrozen, setIsTimerFrozen] = useState(false);
     const [activeFeatureType, setActiveFeatureType] = useState(null);
     const [activeFeature, setActiveFeature] = useState(null);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
@@ -29,18 +25,8 @@ const QuizTakePage = () => {
     
     const FEATURE_FETCHERS = {
         hint: achievementService.getHintFeature,
-        freeze: achievementService.getFreezeFeature,
         shield: achievementService.getShieldFeature
     };
-
-    //Use snowflake css style animation
-    const snowflakes = useMemo(() => Array.from({ length: 28 }, (_, i) => ({
-        id: i,
-        left: Math.random() * 100,
-        size: 5 + Math.random() * 10,
-        duration: 2 + Math.random() * 1.5,
-        delay: Math.random() * 2
-    })), []);
 
     useEffect(() => {
         const fetchCurrentQuiz = async () => {
@@ -60,12 +46,6 @@ const QuizTakePage = () => {
         fetchCurrentQuiz();
 
     }, [quizId]);
-
-    useEffect(() => {
-        if (quiz?.questions?.length) {
-            setTotalSeconds(quiz.duration_seconds); // Future fix to allow timer based on quiz.
-        }
-    }, [quiz]);
 
     useEffect(() => {
         const loadHintIfApplied = async () => {
@@ -129,13 +109,6 @@ const QuizTakePage = () => {
         }
     };
 
-    const handleTimeUp = () => {
-        if (submitting || timeExpired) return;
-        setTimeExpired(true);
-        toast("Time's up! Submitting your answers...");
-        handleSubmitQuizAnswer();
-    };
-
     const handleUseFeature = async (type) => {
         const question = quiz.questions[currentQuestionIndex];
 
@@ -182,16 +155,6 @@ const QuizTakePage = () => {
                 }));
                 toast.success("Hint applied successfully.");
 
-            } else if (activeFeatureType === 'freeze') {
-                //freeze timer effect
-                await achievementService.useFreezeTimerFeature();
-
-                const freezeSeconds = activeFeature?.specific_number || 10;
-                setIsTimerFrozen(true);
-
-                toast.success(`Timer frozen for ${freezeSeconds} seconds.`);
-                setTimeout(() => setIsTimerFrozen(false), freezeSeconds * 1000);
-
             } else if (activeFeatureType === 'shield') {
                 //score shield effect
                 await quizService.setShieldOnQuestion(quizId, question.id);
@@ -213,7 +176,6 @@ const QuizTakePage = () => {
         }
     };
 
-    const handleFreezeTimer = () => handleUseFeature('freeze');
     const handleScoreShield = () => handleUseFeature('shield');
     const handleHint = () => handleUseFeature('hint');
 
@@ -241,34 +203,7 @@ const QuizTakePage = () => {
 
     return (
         <div className="max-w-4xl mx-auto">
-            <PageHeader title={quiz.title || 'Take quiz'}>
-                {totalSeconds !== null && (
-                    <div className={`relative overflow-hidden px-4 py-2 border-2 rounded-lg text-sm font-semibold transition-colors duration-300 ${
-                        isTimerFrozen ? 'border-purple-600 text-purple-700' : 'border-slate-900 text-slate-900'
-                    }`}>
-                        {isTimerFrozen && (
-                            <div className="absolute inset-0 pointer-events-none">
-                                {snowflakes.map((flake) => (
-                                    <Snowflake
-                                        key={flake.id}
-                                        className="absolute text-purple-400 animate-snowfall"
-                                        style={{
-                                            left: `${flake.left}%`,
-                                            width: flake.size,
-                                            height: flake.size,
-                                            animationDuration: `${flake.duration}s`,
-                                            animationDelay: `${flake.delay}s`,
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                        )}
-                        <span className="relative z-10">
-                            Reset in: <CountDownTimer resetInSeconds={totalSeconds} onZero={handleTimeUp} paused={isTimerFrozen}/>
-                        </span>
-                    </div>
-                )}
-            </PageHeader>
+            <PageHeader title={quiz.title || 'Take quiz'} />
 
             {/* Progress Bar */}
             <div className="mb-6">
@@ -360,19 +295,6 @@ const QuizTakePage = () => {
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
-                        onClick={handleFreezeTimer}
-                        disabled={isTimerFrozen}
-                        title={isTimerFrozen ? "Timer is frozen." : "Freeze Timer"}
-                        className={`w-11 h-11 rounded-full text-white shadow-lg flex items-center justify-center transition-all duration-200 ${
-                            isTimerFrozen
-                                ? 'bg-slate-300 shadow-none cursor-not-allowed'
-                                : 'bg-linear-to-r from-purple-400 to-purple-500 shadow-purple-500/25 hover:from-purple-500 hover:to-purple-600 hover:shadow-xl hover:shadow-purple-500/30 active:scale-[0.98]'
-                        }`}
-                    >
-                        <Snowflake className="w-5 h-5" />
-                    </button>
-                    <button
-                        type="button"
                         onClick={handleScoreShield}
                         disabled={currentQuestion.has_protected}
                         title={currentQuestion.has_protected ? "Shield has already used for this question." : "Score Shield"}
@@ -425,11 +347,7 @@ const QuizTakePage = () => {
             <Modal
                 isOpen={isConfirmModalOpen}
                 onClose={() => setIsConfirmModalOpen(false)}
-                title={
-                    activeFeatureType === 'hint' ? "Use a Hint?" :
-                    activeFeatureType === 'freeze' ? 'Freeze the Timer?' :
-                    'Use a Score Shield?'
-                }
+                title={activeFeatureType === 'hint' ? "Use a Hint?" : 'Use a Score Shield?'}
             >
                 <div className="space-y-4">
                     <p className="text-sm text-slate-600">
@@ -439,7 +357,6 @@ const QuizTakePage = () => {
                         </span>{' '}
                         {activeFeatureType}s available. {' '}
                         {activeFeatureType === 'hint' && 'Do you want to use one for this question?'}
-                        {activeFeatureType === 'freeze' && `Stop the timer for ${activeFeature?.specific_number || 10} seconds?`}
                         {activeFeatureType === 'shield' && 'Protect your points if you answer to this question wrong?'}
                     </p>
                     <div className="flex justify-end gap-3 pt-1">

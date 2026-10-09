@@ -54,7 +54,8 @@ export const getParticularFlashcard = async (req, res, next) => {
 export const getAllFlashcards = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const data = await Flashcard.getAllFlashcards(userId);
+        const { search, startDate, endDate } = req.query; //the search bar's filters, all optional
+        const data = await Flashcard.getAllFlashcards(userId, { search, startDate, endDate });
 
         if (!data) {
             return res.status(404).json({
