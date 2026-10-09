@@ -15,6 +15,7 @@ const LANGUAGES = [
 ];
 
 const FILTER_INPUT = 'w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400';
+const OTHER_TOPIC = '__other__';
 
 const DocumentListPage = () => {
     const navigate = useNavigate();
@@ -30,6 +31,12 @@ const DocumentListPage = () => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [selectedDocument, setSelectedDocument] = useState(null);
+
+    const [topics, setTopics] = useState([]);
+    const [uploadTopic, setUploadTopic] = useState("");
+    const [newTopic, setNewTopic] = useState("");
+
+    const isNewTopic = topics.length === 0 || uploadTopic === OTHER_TOPIC;
 
     const [search, setSearch] = useState("");
     const [startDate, setStartDate] = useState("");
@@ -54,12 +61,30 @@ const DocumentListPage = () => {
         }
     };
 
-    //Runs on mount, then (debounced) whenever a filter changes.
     useEffect(() => {
         const timeout = setTimeout(fetchDocuments, 400);
         return () => clearTimeout(timeout);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        
     }, [search, startDate, endDate]);
+
+    useEffect(() => {
+        if (!isUploadModalOpen) {
+            return;
+        }
+
+        const fetchTopics = async () => {
+            try {
+                const topics = await documentService.getAllDocumentTopics();
+                setTopics(topics);
+
+            } catch (error) {
+                console.error("Failed to fetch the topics at the docuemnt list page due to: " + error);
+            }
+        };
+
+        fetchTopics();
+    }, [isUploadModalOpen]);
+
 
     const handleFileChange = (x) => {
         const file = x.target.files[0];
@@ -73,15 +98,24 @@ const DocumentListPage = () => {
     const handleUpload = async (x) => {
         x.preventDefault();
 
+        const topic = isNewTopic ? newTopic.trim() : uploadTopic;
+
         if (!uploadFile || !uploadTitle) {
             toast.error("Please provide the file and the title of the file.");
             return;
         }
+
+        if (!topic) {
+            toast.error("Please enter the topic of this document.");
+            return;
+        }
+
         setUploading(true);
         const formData = new FormData();
         formData.append("file", uploadFile);
         formData.append("title", uploadTitle);
         formData.append("language", uploadLanguage);
+        formData.append("topic", topic);
 
         try {
             await documentService.uploadDocument(formData);
@@ -90,6 +124,8 @@ const DocumentListPage = () => {
             setUploadFile(null);
             setUploadTitle("");
             setUploadLanguage("en");
+            setUploadTopic("");
+            setNewTopic("");
             setLoading(true);
             fetchDocuments();
 
@@ -184,7 +220,7 @@ const DocumentListPage = () => {
                                 </div>
                                 <div className="min-w-0">
                                     <p className="text-sm font-bold text-slate-800 truncate">{doc.title}</p>
-                                    <p className="text-xs text-slate-400 truncate">{doc.file_name}</p>
+                                    <p className="text-xs text-slate-400 truncate">{doc.topic}</p>
                                 </div>
                             </div>
                             <button
@@ -274,6 +310,37 @@ const DocumentListPage = () => {
                                     className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                                     placeholder="Document title"
                                 />
+                            </div>
+                            {/* Topic Input */}
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">
+                                    Topic <span className="text-red-500">*</span>
+                                </label>
+                                {topics.length > 0 && (
+                                    <select
+                                        value={uploadTopic}
+                                        onChange={(e) => setUploadTopic(e.target.value)}
+                                        className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    >
+                                        <option value='' disabled hidden>Select a topic</option>
+                                        {topics.map((topic) => (
+                                            <option key={topic} value={topic}>
+                                                {topic}
+                                            </option>
+                                        ))}
+                                        <option value={OTHER_TOPIC}>Others</option>
+                                    </select>
+                                )}
+                                {isNewTopic && (
+                                    <input
+                                        type='text'
+                                        value={newTopic}
+                                        onChange={(e) => setNewTopic(e.target.value)}
+                                        maxLength={100}
+                                        className={`w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 ${topics.length > 0 ? 'mt-2' : ''}`}
+                                        placeholder="Enter new topic. (e.g. Science)"
+                                    />
+                                )}
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-2">Content Language</label>

@@ -32,7 +32,7 @@ export const uploadDocument = async (req, res, next) => {
             });
         }
 
-        const { title, language = 'en' } = req.body;
+        const { title, language = 'en', topic} = req.body;
 
         if (!title) {
             //Delete uplaod file if no title was provided
@@ -45,6 +45,19 @@ export const uploadDocument = async (req, res, next) => {
             });
         }
 
+        const currentTopic = topic?.trim().slice(0, 100);
+
+        if (!currentTopic) {
+            //Remove the uplaoad file if the topic was not provide by the user
+            await fs.unlink(req.file.path);
+
+            return res.status(400).json({
+                success: false,
+                error: "Please provide topic for this document.",
+                statusCode: 400
+            });
+        }
+
         //VCpnstruct the URL for the uploaded file
         const fileName = req.file.filename;
         const baseURL = `http://localhost:${process.env.PORT || 5528}`;
@@ -53,6 +66,7 @@ export const uploadDocument = async (req, res, next) => {
         const currentDocumentId = await Document.createDocument({
             userId: req.user.id,
             title,
+            topic: currentTopic,
             fileName: fileName,
             filePath: fileURL,
             fileSize: req.file.size,
@@ -123,7 +137,24 @@ export const getAllDocuments = async (req, res, next) => {
         console.error("Fail to retrieve all document due to: " + error);
         next(error);
     }
-}
+};
+
+//GET get all the topic from the uploaded documents GET /api/documents/topics
+export const getDocumentTopics = async (req, res, next) => {
+    try {
+        const topics = await Document.getAllTopics(req.user.id);
+
+        res.status(200).json({
+            success: true,
+            data: topics,
+            statusCode: 200
+        });
+
+    } catch (error) {
+        console.error('Fail to retrieve the document topics due to: ' + error);
+        next(error);
+    }
+};
 
 //Get a particular document GET /api/document/:id
 export const getDocument = async (req, res, next) => {

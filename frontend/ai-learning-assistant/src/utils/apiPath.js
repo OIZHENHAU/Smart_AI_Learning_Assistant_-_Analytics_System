@@ -18,7 +18,8 @@ export const API_PATHS = {
         UPLOAD: "/api/documents/upload",
         GET_ALL_DOCUMENT: "/api/documents/all-document",
         GET_DOCUMENT_BY_ID: (id) => `/api/documents/${id}`,
-        DELETE_DOCUMENT: (id) => `/api/documents/${id}`
+        DELETE_DOCUMENT: (id) => `/api/documents/${id}`,
+        GET_ALL_DOCUMENT_TOPICS: "/api/documents/topics"
     },
     AI: {
         GENERATE_QUIZ: "/api/ai/generate-quiz",

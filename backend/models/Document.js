@@ -2,16 +2,16 @@ import db from '../config/MySQL.js';
 //import { updateDocument } from '../controller/DocumentController.js';
 
 const Document = {
-    async createDocument({userId, title, fileName, filePath, fileSize, status, language = 'en'}) {
+    async createDocument({userId, title, topic = null, fileName, filePath, fileSize, status, language = 'en'}) {
         const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
 
             const [documentResult] = await connection.execute(
-                `INSERT INTO documents (user_id, title, file_name, file_path, file_size, status, language)
-                VALUES (?, ?, ?, ?, ?, ?, ?)`,
-                [userId, title, fileName, filePath, fileSize, status, language]
+                `INSERT INTO documents (user_id, title, topic, file_name, file_path, file_size, status, language)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                [userId, title, topic, fileName, filePath, fileSize, status, language]
             );
 
             const documentId = documentResult.insertId;
@@ -35,6 +35,29 @@ const Document = {
             console.error("Error when creating document: " + error);
             throw error;
 
+        } finally {
+            connection.release();
+        }
+    },
+
+    async getAllTopics(userId) {
+        const connection = await db.getConnection();
+
+        try {
+            const [rows] = await connection.execute(
+                `
+                SELECT DISTINCT topic
+                FROM documents
+                WHERE user_id = ? AND topic IS NOT NULL AND topic != ''
+                ORDER BY topic ASC
+                `, [userId]
+            );
+
+            return rows.map(r => r.topic);
+
+        } catch (error) {
+            console.error("Error when getting all documents topics due to: " + error);
+            throw error;
         } finally {
             connection.release();
         }

@@ -6,6 +6,7 @@ import {
     getDocument,
     getAllDocuments,
     deleteDocument,
+    getDocumentTopics
 } from "../controller/DocumentController.js";
 
 const router = express.Router();
@@ -14,6 +15,8 @@ router.use(protect);
 router.post('/upload', upload.single('file'), uploadDocument);
 //Get all document
 router.get('/all-document', getAllDocuments);
+//Get topics fromt the uploaded documents
+router.get('/topics', getDocumentTopics);
 //Get particular document
 router.get('/:id', getDocument);
 //Update document

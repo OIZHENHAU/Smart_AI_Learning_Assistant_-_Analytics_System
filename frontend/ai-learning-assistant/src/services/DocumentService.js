@@ -29,6 +29,17 @@ const uploadDocument = async (formData) => {
     }
 };
 
+const getAllDocumentTopics = async () => {
+    try {
+        const response = await axiosInstance.get(API_PATHS.DOCUMENT.GET_ALL_DOCUMENT_TOPICS);
+        return response.data.data;
+
+    } catch (error) {
+        console.error("Fail to fetch the document topics at the frontend due to: " + error);
+        throw error;
+    }
+};
+
 const deleteDocument = async (id) => {
     try {
         const response = await axiosInstance.delete(API_PATHS.DOCUMENT.DELETE_DOCUMENT(id));
@@ -54,7 +65,7 @@ const getDocumentById = async (id) => {
 };
 
 const documentService = {
-    getAllDocuments, getDocumentById, uploadDocument, deleteDocument
+    getAllDocuments, getDocumentById, uploadDocument, deleteDocument, getAllDocumentTopics
 };
 
 export default documentService;
