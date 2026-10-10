@@ -68,12 +68,12 @@ const ProgressPage = () => {
         value: r.session_count
     }));
 
-    const stats = [
+    /*const stats = [
         { label: "Total Learning Hours", value: dashboard?.total_learning_hour ?? 0, icon: <Clock className="w-6 h-6 text-purple-600" />, bg: "bg-purple-50" },
         { label: "Average Score", value: `${dashboard?.average_score ?? 0}%`, icon: <Target className="w-6 h-6 text-green-600" />, bg: "bg-green-50" },
         { label: "Quizzes Completed", value: dashboard?.completed_quiz ?? 0, icon: <BookOpen className="w-6 h-6 text-blue-600" />, bg: "bg-blue-50" },
         { label: "Topics Mastered", value: masteredCount, icon: <TrendingUp className="w-6 h-6 text-orange-500" />, bg: "bg-orange-50" },
-    ];
+    ];*/
 
     return (
         <div className="space-y-6 max-w-6xl mx-auto">
@@ -89,7 +89,7 @@ const ProgressPage = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {stats.map((s) => (
                     <div key={s.label} className="bg-white border border-slate-200 rounded-2xl flex items-center gap-4 shadow-xl shadow-slate-200/50 p-6 hover:shadow-2xl hover:shadow-slate-300/50 transition-all duration-200 hover:translate-y-1">
                         <div className={`w-12 h-12 rounded-xl ${s.bg} flex items-center justify-center shrink-0`}>
@@ -101,46 +101,9 @@ const ProgressPage = () => {
                         </div>
                     </div>
                 ))}
-            </div>
+            </div> */}
 
             {/* Weekly Activity + Performance Trend */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                    <h2 className="text-base font-semibold text-slate-800 mb-4">Weekly Activity</h2>
-                    {weeklyData.every(d => d.hours === 0) ? (
-                        <p className="text-sm text-slate-400 text-center py-10">No activity data yet.</p>
-                    ) : (
-                        <ResponsiveContainer width="100%" height={200}>
-                            <BarChart data={weeklyData} barSize={28}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                                <YAxis allowDecimals={true} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} unit="h" />
-                                <Tooltip cursor={{ fill: "#f5f3ff" }} contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", fontSize: 12 }} formatter={(v) => [`${v}h`, "Study Hours"]} />
-                                <Bar dataKey="hours" fill="#7c3aed" radius={[6, 6, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    )}
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                    <h2 className="text-base font-semibold text-slate-800 mb-4">Performance Trend</h2>
-                    {trendData.length === 0 ? (
-                        <p className="text-sm text-slate-400 text-center py-10">No quiz data yet.</p>
-                    ) : (
-                        <ResponsiveContainer width="100%" height={200}>
-                            <LineChart data={trendData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                                <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", fontSize: 12 }} />
-                                <Line type="monotone" dataKey="score" stroke="#22c55e" strokeWidth={2.5} dot={{ fill: "#22c55e", r: 4 }} activeDot={{ r: 6 }} />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    )}
-                </div>
-            </div>
-
-            {/* Study Time Pattern + Topic Performance */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                     <h2 className="text-base font-semibold text-slate-800 mb-4">Study Time Pattern</h2>
@@ -172,6 +135,43 @@ const ProgressPage = () => {
                                 })}
                             </div>
                         </div>
+                    )}
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <h2 className="text-base font-semibold text-slate-800 mb-4">Weekly Activity</h2>
+                    {weeklyData.every(d => d.hours === 0) ? (
+                        <p className="text-sm text-slate-400 text-center py-10">No activity data yet.</p>
+                    ) : (
+                        <ResponsiveContainer width="100%" height={200}>
+                            <BarChart data={weeklyData} barSize={28}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                                <YAxis allowDecimals={true} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} unit="h" />
+                                <Tooltip cursor={{ fill: "#f5f3ff" }} contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", fontSize: 12 }} formatter={(v) => [`${v}h`, "Study Hours"]} />
+                                <Bar dataKey="hours" fill="#7c3aed" radius={[6, 6, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    )}
+                </div>
+            </div>
+
+            {/* Study Time Pattern + Topic Performance */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <h2 className="text-base font-semibold text-slate-800 mb-4">Performance Trend</h2>
+                    {trendData.length === 0 ? (
+                        <p className="text-sm text-slate-400 text-center py-10">No quiz data yet.</p>
+                    ) : (
+                        <ResponsiveContainer width="100%" height={200}>
+                            <LineChart data={trendData}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                                <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #e2e8f0", fontSize: 12 }} />
+                                <Line type="monotone" dataKey="score" stroke="#22c55e" strokeWidth={2.5} dot={{ fill: "#22c55e", r: 4 }} activeDot={{ r: 6 }} />
+                            </LineChart>
+                        </ResponsiveContainer>
                     )}
                 </div>
 

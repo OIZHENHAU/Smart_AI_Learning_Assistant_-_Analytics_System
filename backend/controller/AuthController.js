@@ -210,7 +210,7 @@ export const adminDeleteUser = async (req, res, next) => {
             });
         }
 
-        const target = await User.findAcountById(id); //read first: its picture file is deleted with the account
+        const target = await User.findAcountById(id);
         const deleted = await User.deleteUserAccount(id);
         if (deleted) await removeProfileImageFile(target?.profile_image);
 
@@ -259,7 +259,7 @@ export const viewProfile = async(req, res, nxt) => {
     }
 };
 
-//Upload or replace the caller's own profile picture: POST /api/auth/profile/image (multipart field "image")
+//Upload or replace the caller's own profile picture: POST /api/auth/profile/image
 export const uploadProfileImage = async (req, res, nxt) => {
     try {
         if (!req.file) {
@@ -268,7 +268,7 @@ export const uploadProfileImage = async (req, res, nxt) => {
 
         const currentUser = await User.findAcountById(req.user.id);
         await User.setProfileImage(req.user.id, req.file.filename);
-        await removeProfileImageFile(currentUser.profile_image); //the old picture is no longer used
+        await removeProfileImageFile(currentUser.profile_image);
 
         return res.status(200).json({
             success: true,
