@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useCallback } from "react";
 import toast from 'react-hot-toast';
 import Spinner from "../../components/common/Spinner";
+import UserAvatar from "../../components/common/UserAvatar";
 import achievementService from "../../services/AchievementService";
 import { useAuth } from "../../context/AuthContext";
 import {
-    Award, Flame, Lock, Medal, Shield, Info, Bot, Gift,
-    Star, CheckSquare, Calendar, TrendingUp, Hand, NotepadText, NotebookPen,
-    Trophy, BarChart4Icon, BadgeCheckIcon, Upload, Snowflake, AlertCircleIcon,
-    AlertTriangleIcon,NotebookPenIcon
+    Award, Flame, Lock, Shield, Bot, Gift,
+    Star, CheckSquare, Calendar, NotepadText,
+    Trophy, BadgeCheckIcon, Upload, Snowflake,
+    AlertTriangleIcon, NotebookPenIcon
 } from 'lucide-react';
 import CountdownTimer from "../../components/common/CountdownTimer";
 import { useNavigate } from 'react-router-dom';
@@ -41,8 +42,8 @@ const AchievementListPage = () => {
     const [allDailyGoals, setAllDailyGoals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [resetTimeInSeconds, setResetTimeInSeconds] = useState(null);
-    const [allUnlockBadges, setAllUnlockBadges] = useState(null);
-    const [allUnlockFeatures, setAllUnlockFeatures] = useState(null);
+    const [allUnlockBadges, setAllUnlockBadges] = useState([]);
+    const [allUnlockFeatures, setAllUnlockFeatures] = useState([]);
     const [confirmFeature, setConfirmFeature] = useState(null);
     const [redeemingFeature, setRedeemingFeature] = useState(false);
     //Navigate used to show the list of achievemnt when click "see all".
@@ -99,8 +100,6 @@ const AchievementListPage = () => {
         let cancelled = false;
         let timeoutId;
 
-        // Poll only after the previous fetch has actually settled, so overlapping
-        // in-flight requests can't resolve out of order and clobber fresher state.
         const poll = async () => {
             await fetchStatistics();
             
@@ -111,7 +110,6 @@ const AchievementListPage = () => {
 
         poll();
 
-        // Cleanup when component unmounts
         return () => {
             cancelled = true;
             clearTimeout(timeoutId);
@@ -132,7 +130,7 @@ const AchievementListPage = () => {
         setRedeemingFeature(true);
 
         try {
-            const response = await achievementService.redeemUnlockFeature(confirmFeature.id);
+            await achievementService.redeemUnlockFeature(confirmFeature.id);
 
             toast.success(`"${confirmFeature.feature_name}" redeemed successfully!`);
 
@@ -157,8 +155,9 @@ const AchievementListPage = () => {
     //Achievemnt Statistics Calculation
     const totalPoints = achievementStatistic?.total_points ?? 0;
     const currentStreak = achievementStatistic?.current_steak ?? 0;
+    const username = user?.username || 'Learner';
 
-    //The four stat cards: Level, Total Points, Current Streak, and Rank
+    //The two stat cards: Total Points and Current Streak
     const statCards = [
         { label: 'Total Points', value: totalPoints, bg: 'bg-purple-100', icon: Gift, iconColor: 'text-purple-500' },
         { label: 'Current Streak', value: currentStreak, bg: 'bg-red-100', icon: Flame, iconColor: 'text-red-500' }
@@ -178,118 +177,36 @@ const AchievementListPage = () => {
                 </div>
             </div>
 
-            {/* Stat cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {statCards.map((stat, i) => (
-                    <div key={i} className="bg-white border border-slate-200 rounded-2xl flex items-center gap-4 shadow-xl shadow-slate-200/50 p-6 hover:shadow-2xl hover:shadow-slate-300/50 transition-all duration-200 hover:translate-y-1">
-                        <div className={`w-12 h-12 rounded-xl ${stat.bg} flex items-center justify-center shrink-0`}>
-                            <stat.icon className={`w-6 h-6 ${stat.iconColor}`} strokeWidth={2} />
-                        </div>
-                        <div>
-                            <div className="text-xs text-slate-500 leading-tight">{stat.label}</div>
-                            <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
-                        </div>
+            {/* Profile picture with the total points and the current steak */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center gap-6">
+                <UserAvatar image={user?.profileImage} className="w-36 h-36" iconClassName="w-20 h-20" />
+                <div className="flex-1 min-w-0">
+                    <h2 className="text-xl text-slate-900 break-words mb-3">{username}</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+                        {statCards.map((stat, index) => (
+                            <div key={index} className="bg-white border border-slate-200 rounded-2xl flex items-center gap-4 shadow-lg shadow-slate-200/50 p-6">
+                                <div className={`w-12 h-12 rounded-xl ${stat.bg} flex items-center justify-center shrink-0`}>
+                                    <stat.icon className={`w-6 h-6 ${stat.iconColor}`} strokeWidth={2} />
+                                </div>
+                                <div>
+                                    <div className="text-xs text-slate-500 leading-tight">
+                                        {stat.label}
+                                    </div>
+                                    <div className="text-2xl font-bold text-slate-900">
+                                        {stat.value}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+
                     </div>
-                ))}
+                </div>
             </div>
+            
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left column */}
-                <div className="lg:col-span-2 space-y-6">
-                    {/* Daily Goals */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                        <div className="flex items-center justify-between mb-5">
-                            <h2 className="text-lg font-bold text-slate-900">Daily Goals</h2>
-                            <span className="text-xs text-slate-400">
-                                Reset in {' '}
-                                {resetTimeInSeconds != null ? (
-                                    <CountdownTimer resetInSeconds={resetTimeInSeconds} onZero={() => { fetchStatistics(); }} />
-                                ) : (
-                                    "_"
-                                )}
-                            </span>
-                        </div>
-                        <div className="space-y-4">
-                            {allDailyGoals.map((goal, i) => {
-                                const numComplete = goal.number_complete ?? 0;
-                                const numAchieve = goal.num_achieve ?? 0;
-                                const percent = numAchieve > 0 ? Math.min(100, Math.round((numComplete / numAchieve) * 100)) : 0;
-                                const done = goal.completed;
-                                const isComplete = numAchieve > 0 && numComplete >= numAchieve;
-                                const Icon = goal.icon || Calendar;
-                                return (
-                                    <div key={i} className="flex items-start gap-3">
-                                        <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
-                                            <Icon className="w-4.5 h-4.5 text-purple-600" strokeWidth={2} />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                                <div className="text-sm font-semibold text-slate-800 mb-1.5">{goal.goal_description}</div>
-                                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                                <div className={`h-full rounded-full ${done ? 'bg-purple-500' : 'bg-purple-500'}`} style={{ width: `${percent}%` }} />
-                                            </div>
-                                        </div>
-                                        <span className={`text-xs font-semibold shrink-0 mt-1 ${isComplete ? 'text-purple-600' : 'text-slate-500'}`}>
-                                            {isComplete ? (
-                                                <BadgeCheckIcon className="w-4 h-4 text-purple-600" strokeWidth={2} />
-                                            ) : (
-                                                `${numComplete}/${numAchieve}`
-                                            )}
-                                        </span>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 mt-5">
-                            <button className="h-10 rounded-xl bg-purple-100 text-purple-700 text-sm font-semibold hover:bg-purple-200 transition-colors">
-                                View All Goals
-                            </button>
-                            <button
-                                disabled
-                                className="h-10 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed"
-                            >
-                                <Lock className="w-3.5 h-3.5" strokeWidth={2} /> Claim (3/8)
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Recent Badges */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                        <div className="flex items-center justify-between mb-5">
-                            <h2 className="text-lg font-bold text-slate-900">Recent Badges</h2>
-                            <button 
-                                onClick={() => navigate('/achievements/badges')}
-                                className="text-sm font-semibold text-purple-500 hover:text-purple-700"
-                            >
-                                See All
-                            </button>
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                            {allUnlockBadges.length === 0 && (
-                                <p className="col-span-full text-sm text-slate-400 text-center py-4">No badges yet.</p>
-                            )}
-                            {allUnlockBadges.slice(0, 5).map((badge) => {
-                                const isLocked = !badge.is_unlocked;
-                                return (
-                                    <div key={badge.id} className="flex flex-col items-center text-center">
-                                        <div className="w-16 h-16 rounded-full flex items-center justify-center mb-3 bg-slate-100 overflow-hidden">
-                                            {isLocked ? (
-                                                <Lock className="w-6 h-6 text-slate-400" strokeWidth={2} />
-                                            ) : badge.image_path ? (
-                                                <img src={badge.image_path} alt={badge.title} className="w-full h-full object-cover" />
-                                            ) : (
-                                                <Award className="w-7 h-7 text-slate-400" strokeWidth={2} />
-                                            )}
-                                        </div>
-                                        <div className="text-sm font-bold text-slate-900">{badge.title}</div>
-                                        <div className="text-xs text-slate-500 mt-1 leading-snug">{badge.badge_description}</div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    {/* Redeem Points */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                     {/* Redeem Points */}
+                    <div className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-5">
                             <h2 className="text-lg font-bold text-slate-900">Redeem Points</h2>
                             <button
@@ -350,12 +267,8 @@ const AchievementListPage = () => {
                             
                         </div>
                     </div>
-                </div>
-
-                {/* Right column */}
-                <div className="space-y-6">
                     {/* Daily Goals */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                    <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-5">
                             <h2 className="text-lg font-bold text-slate-900">Daily Goals</h2>
                             <span className="text-xs text-slate-400">
@@ -372,7 +285,6 @@ const AchievementListPage = () => {
                                 const numComplete = goal.number_complete ?? 0;
                                 const numAchieve = goal.num_achieve ?? 0;
                                 const percent = numAchieve > 0 ? Math.min(100, Math.round((numComplete / numAchieve) * 100)) : 0;
-                                const done = goal.completed;
                                 const isComplete = numAchieve > 0 && numComplete >= numAchieve;
                                 const Icon = goal.icon || Calendar;
                                 return (
@@ -383,7 +295,7 @@ const AchievementListPage = () => {
                                         <div className="flex-1 min-w-0">
                                                 <div className="text-sm font-semibold text-slate-800 mb-1.5">{goal.goal_description}</div>
                                             <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                                <div className={`h-full rounded-full ${done ? 'bg-purple-500' : 'bg-purple-500'}`} style={{ width: `${percent}%` }} />
+                                                <div className="h-full rounded-full bg-purple-500" style={{ width: `${percent}%` }} />
                                             </div>
                                         </div>
                                         <span className={`text-xs font-semibold shrink-0 mt-1 ${isComplete ? 'text-purple-600' : 'text-slate-500'}`}>
@@ -409,7 +321,61 @@ const AchievementListPage = () => {
                             </button>
                         </div>
                     </div>
-                </div>
+            </div>
+
+            { /* Badges Table */ }
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm overflow-x-auto">
+                <table className="w-full text-left">
+                    <thead>
+                        <tr className="text-sm font-bold text-slate-900 border-b border-slate-200">
+                            <th className="pb-3 pr-4">Badges</th>
+                            <th className="pb-3 pr-4">Title</th>
+                            <th className="pb-3 pr-4">Description</th>
+                            <th className="pb-3 pr-4">Requirements</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {allUnlockBadges.length === 0 && (
+                            <tr>
+                                <td colSpan={4} className="py-6 text-sm text-slate-400 text-center">No badges available yet.</td>
+                            </tr>
+                        )}
+
+                        {allUnlockBadges.map((badge) => {
+                            const target = badge.target_value || 0;
+                            const current = badge.current_value ?? 0;
+                            const percent = (target > 0) ? Math.min(100, Math.round((current / target) * 100)) : 0;
+                            const isLocked = !badge.is_unlocked;
+
+                            return (
+                                <tr key={badge.id} className="border-b border-slate-100 last:border-0">
+                                    <td className="py-4 pr-4">
+                                        <div className="w-14 h-14 rounded-full flex items-center justify-center bg-slate-100 overflow-hidden">
+                                            {isLocked ? (
+                                                <Lock className="w-5 h-5 text-slate-400" strokeWidth={2} />
+                                            ) : badge.image_path ? (
+                                                <img src={badge.image_path} alt={badge.title} className="w-full h-full object-cover"/>
+                                            ) : (
+                                                <Award className="w-6 h-6 text-slate-400" strokeWidth={2} />
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td className="py-4 pr-4 text-sm font-semibold text-slate-900">{badge.title}</td>
+                                    <td className="py-4 pr-4 text-sm text-slate-600">{badge.badge_description}</td>
+                                    <td className="py-4">
+                                        <div className="flex items-center justify-between gap-4 mb-1.5">
+                                            <span className="text-sm text-slate-600">- {badge.badge_description}</span>
+                                            <span className="text-xs font-semibold text-slate-500 shrink-0">{current}/{target}</span>
+                                        </div>
+                                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div className="h-full bg-purple-500 rounded-full" style={{width: `${percent}%`}}></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
             </div>
         </div>
         
