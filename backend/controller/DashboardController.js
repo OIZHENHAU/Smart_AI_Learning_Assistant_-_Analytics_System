@@ -59,27 +59,17 @@ export const getMainDashboard = async (req, res, next) => {
 
         //Who is looking, with their app-wide level and experience (a user who never earned XP has no achievements row yet).
         const [[viewer]] = await db.execute(
-            `SELECT u.username, u.profile_image, COALESCE(a.current_level, 0) AS current_level, COALESCE(a.total_xp, 0) AS total_xp,
+            `SELECT u.username, u.profile_image, COALESCE(a.total_Points, 0) AS total_points
                     (SELECT COUNT(*) FROM badges b WHERE b.user_id = u.id AND b.is_unlocked = TRUE) AS achievements
              FROM users u LEFT JOIN achievements a ON a.user_id = u.id
              WHERE u.id = ?`, [userId]
         );
 
-        //level_length is the total XP a level starts at, so the next level is the first one above the user's XP.
-        const [levels] = await db.execute(`SELECT level_length FROM gamification_level ORDER BY level_number ASC`);
-        const experience = Number(viewer.total_xp);
-        const next = levels.find((level) => experience < level.level_length);
-        const floor = levels.filter((level) => experience >= level.level_length).at(-1)?.level_length ?? 0;
         const progress = {
-            level: viewer.current_level,
-            experience,
-            achievements: viewer.achievements,
-            xpToNext: next ? next.level_length - experience : null, //null = already at the highest level
-            percent: next ? Math.round(((experience - floor) / (next.level_length - floor)) * 100) : 100
+            points: Number(viewer.total_points),
+            achievements: viewer.achievements
         };
 
-        //The user's own activity across documents, flashcards, quizzes and fill-in-the-blank sets,
-        //newest first, one page at a time (?activityPage=).
         const activitySource =
             `FROM (
                 SELECT 'document_uploaded' AS action, d.id AS item_id, d.id AS document_id, d.title, d.upload_date AS happened_at

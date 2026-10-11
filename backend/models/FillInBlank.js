@@ -1,45 +1,27 @@
 import db from '../config/MySQL.js';
 
-const gainXPBasedOnDifficulty = {
-    easy: { level_point: 10 },
-    medium: { level_point: 20 },
-    hard: { level_point: 30 }
-};
-
 const FillInBlank = {
-    // questions: [{ questionText, blanks: ['applications', 'physical', ...], distractors: ['pointer', 'output', ...],
-    //               hints, explanation, difficulty, topic }]
     async createSet({ userId, documentId, title, questions }) {
-        let totalXPGain = 0;
-
-        for (const q of questions) {
-            const difficulty = gainXPBasedOnDifficulty[q.difficulty || 'medium'];
-            totalXPGain += difficulty.level_point * q.blanks.length;
-        }
-
         const TIME_PER_BLANK_SECONDS = 20;
         const duration_seconds = questions.reduce((sum, q) => sum + q.blanks.length, 0) * TIME_PER_BLANK_SECONDS;
 
         const [setResult] = await db.execute(
             `
-            INSERT INTO fill_blank_sets (user_id, document_id, title, total_questions, num_xp, duration_seconds)
+            INSERT INTO fill_blank_sets (user_id, document_id, title, total_questions, num_points, duration_seconds)
             VALUES (?, ?, ?, ?, ?, ?)
-            `, [userId, documentId, title, questions.length, totalXPGain, duration_seconds]
+            `, [userId, documentId, title, questions.length, questions.length, duration_seconds]
         );
         const setId = setResult.insertId;
 
         for (const q of questions) {
-            const questionXP = gainXPBasedOnDifficulty[q.difficulty || 'medium'].level_point * q.blanks.length;
-
             const [questionResult] = await db.execute(
-                `INSERT INTO fill_blank_questions (set_id, question_text, num_blanks, hints, explanation, difficulty, topic, num_xp)
+                `INSERT INTO fill_blank_questions (set_id, question_text, num_blanks, hints, explanation, difficulty, topic, num_points)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-                [setId, q.questionText, q.blanks.length, q.hints || null, q.explanation || null, q.difficulty || 'medium', q.topic || null, questionXP]
+                [setId, q.questionText, q.blanks.length, q.hints || null, q.explanation || null, q.difficulty || 'medium', q.topic || null, 1]
             );
 
             const questionId = questionResult.insertId;
 
-            //Correct words, tagged with the blank order they belong to
             for (let i = 0; i < q.blanks.length; i++) {
                 await db.execute(
                     `INSERT INTO fill_blank_words (question_id, word_text, correct_blank_order) VALUES (?, ?, ?)`,
@@ -63,7 +45,7 @@ const FillInBlank = {
     //'not_attempted' = not completed yet), startDate / endDate (the day the set was created, inclusive).
     async getAllSets({ userId, search, status, startDate, endDate }) {
         let query = `
-            SELECT fs.id, fs.title, fs.score, fs.total_questions, fs.completed_at, fs.created_at, fs.num_xp,
+            SELECT fs.id, fs.title, fs.score, fs.total_questions, fs.completed_at, fs.created_at, fs.num_points,
             d.title AS document_title, d.file_name, fs.duration_seconds
             FROM fill_blank_sets fs
             JOIN documents d
@@ -89,7 +71,7 @@ const FillInBlank = {
     async getSetsByDocument({ userId, documentId }) {
         const [sets] = await db.execute(
             `
-            SELECT fs.id, fs.title, fs.score, fs.total_questions, fs.completed_at, fs.created_at, fs.num_xp,
+            SELECT fs.id, fs.title, fs.score, fs.total_questions, fs.completed_at, fs.created_at, fs.num_points,
             d.title AS document_title, d.file_name, fs.duration_seconds
             FROM fill_blank_sets fs
             JOIN documents d
@@ -133,7 +115,7 @@ const FillInBlank = {
                 explanation: q.explanation,
                 difficulty: q.difficulty,
                 topic: q.topic,
-                num_xp: q.num_xp,
+                num_points: q.num_points,
                 has_hint: q.has_hint,
                 has_protected: q.has_protected
             }))
@@ -348,7 +330,7 @@ const FillInBlank = {
             wordBank: q.wordBank,
             explanation: q.explanation,
             topic: q.topic,
-            num_xp: q.num_xp
+            num_points: q.num_points
         }));
 
         const [userAnswers] = await db.execute(

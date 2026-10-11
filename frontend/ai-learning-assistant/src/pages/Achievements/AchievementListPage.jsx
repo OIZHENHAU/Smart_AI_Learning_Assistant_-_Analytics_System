@@ -20,7 +20,6 @@ const getGoalIcon = (goal) => {
     if (key.includes('chat') || key.includes('ai') || key.includes('assistant')) return Bot;
     if (key.includes('quiz') || key.includes('quizzes')) return CheckSquare;
     if (key.includes('upload') || key.includes('done')) return Upload;
-    if (key.includes('xp') || key.includes('experience')) return Award;
     return Star;
 };
 
@@ -36,15 +35,9 @@ const getUnlockFeaturesIcon = (uf) => {
     return Star;
 }
 
-const LEVEL_START_TITLE = 'Student Explorer';
-const LEVEL_END_TITLE = 'Knowledge Master';
-
-
 const AchievementListPage = () => {
     const { user } = useAuth();
     const [achievementStatistic, setAchievementStatistic] = useState(null);
-    const [currentUserLevelAndXP, setCurrentUserLevelAndXP] = useState(null);
-    const [allPlayersXP, setAllPlayersXP] = useState([]);
     const [allDailyGoals, setAllDailyGoals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [resetTimeInSeconds, setResetTimeInSeconds] = useState(null);
@@ -61,14 +54,6 @@ const AchievementListPage = () => {
             const statisticResponse = await achievementService.getAchievementStatistics();
             const data = Array.isArray(statisticResponse?.data) ? statisticResponse.data[0] : statisticResponse?.data;
             setAchievementStatistic(data || null);
-
-            //get the current level and the remaining XP of the user for the next level
-            const levelAndXPResponse = await achievementService.getCurrentLevelAndXP();
-            setCurrentUserLevelAndXP(levelAndXPResponse?.data || null);
-
-            // Get XP for all players
-            const allPlayersResponse = await achievementService.getAllPlayers();
-            setAllPlayersXP(Array.isArray(allPlayersResponse?.data) ? allPlayersResponse.data : []);
 
             //Get all the daily goals of the user and attach an icon component for each
             const allDailyGoalsResponse = await achievementService.getAllDailyGoals();
@@ -170,38 +155,13 @@ const AchievementListPage = () => {
     }
 
     //Achievemnt Statistics Calculation
-    const level = achievementStatistic?.current_level ?? 0;
     const totalPoints = achievementStatistic?.total_points ?? 0;
     const currentStreak = achievementStatistic?.current_steak ?? 0;
-    const totalXp = achievementStatistic?.total_xp ?? 0;
-    const currentRank = achievementStatistic?.current_rank ?? 0;
-
-    //Level Progress Calculation
-    const currentLevelXP = currentUserLevelAndXP?.level_length ?? 0;
-    const currentUserLevelXp = currentUserLevelAndXP?.total_xp ?? 0;
-    const xpToNextLevel = currentLevelXP - currentUserLevelXp;
-    const levelProgressPercent = 100 - Math.min(100, Math.round((xpToNextLevel / currentLevelXP) * 100));
-
-    // Get top 3 players with medal colors assigned
-    const medalColors = ['text-yellow-500', 'text-slate-400', 'text-amber-600'];
-    const sortedPlayers = [...allPlayersXP].sort((a, b) => b.total_xp - a.total_xp);
-    const topLearners = sortedPlayers.slice(0, 3).map((learner, index) => ({
-        ...learner,
-        medal: medalColors[index]
-    }));
-
-    // Calculate user's position in the leaderboard
-    const currentUserID = user?.id;
-    const currentUsername = user?.username || user?.name || 'Learner';
-    const currentUserPosition = sortedPlayers.findIndex(player => player.id === currentUserID) + 1;
-    const isUserInTopThree = currentUserPosition <= 3;
 
     //The four stat cards: Level, Total Points, Current Streak, and Rank
     const statCards = [
-        { label: 'Level', value: level, icon: TrendingUp, bg: 'bg-slate-100', iconColor: 'text-slate-500' },
         { label: 'Total Points', value: totalPoints, bg: 'bg-purple-100', icon: Gift, iconColor: 'text-purple-500' },
-        { label: 'Current Streak', value: currentStreak, bg: 'bg-red-100', icon: Flame, iconColor: 'text-red-500' },
-        { label: 'Rank', value: currentRank, icon: Award, bg: 'bg-yellow-100', iconColor: 'text-yellow-600' },
+        { label: 'Current Streak', value: currentStreak, bg: 'bg-red-100', icon: Flame, iconColor: 'text-red-500' }
     ];
 
     return (
@@ -214,7 +174,7 @@ const AchievementListPage = () => {
                 </div>
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Achievements</h1>
-                    <p className="text-sm text-slate-500">Learn, earn points, unlock rewards and level up.</p>
+                    <p className="text-sm text-slate-500">Learn, earn points, and unlock rewards.</p>
                 </div>
             </div>
 
@@ -236,25 +196,59 @@ const AchievementListPage = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left column */}
                 <div className="lg:col-span-2 space-y-6">
-                    {/* Level Progress */}
+                    {/* Daily Goals */}
                     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                        <h2 className="text-lg font-bold text-slate-900 mb-5">Level Progress</h2>
-                        <div className="text-center mb-3">
-                            <span className="text-2xl font-bold text-purple-600">Level {level}</span>
+                        <div className="flex items-center justify-between mb-5">
+                            <h2 className="text-lg font-bold text-slate-900">Daily Goals</h2>
+                            <span className="text-xs text-slate-400">
+                                Reset in {' '}
+                                {resetTimeInSeconds != null ? (
+                                    <CountdownTimer resetInSeconds={resetTimeInSeconds} onZero={() => { fetchStatistics(); }} />
+                                ) : (
+                                    "_"
+                                )}
+                            </span>
                         </div>
-                        <div className="flex items-center justify-between text-sm font-semibold text-slate-700 mb-2">
-                            <span>{LEVEL_START_TITLE}</span>
-                            <span>{LEVEL_END_TITLE}</span>
+                        <div className="space-y-4">
+                            {allDailyGoals.map((goal, i) => {
+                                const numComplete = goal.number_complete ?? 0;
+                                const numAchieve = goal.num_achieve ?? 0;
+                                const percent = numAchieve > 0 ? Math.min(100, Math.round((numComplete / numAchieve) * 100)) : 0;
+                                const done = goal.completed;
+                                const isComplete = numAchieve > 0 && numComplete >= numAchieve;
+                                const Icon = goal.icon || Calendar;
+                                return (
+                                    <div key={i} className="flex items-start gap-3">
+                                        <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+                                            <Icon className="w-4.5 h-4.5 text-purple-600" strokeWidth={2} />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                                <div className="text-sm font-semibold text-slate-800 mb-1.5">{goal.goal_description}</div>
+                                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                <div className={`h-full rounded-full ${done ? 'bg-purple-500' : 'bg-purple-500'}`} style={{ width: `${percent}%` }} />
+                                            </div>
+                                        </div>
+                                        <span className={`text-xs font-semibold shrink-0 mt-1 ${isComplete ? 'text-purple-600' : 'text-slate-500'}`}>
+                                            {isComplete ? (
+                                                <BadgeCheckIcon className="w-4 h-4 text-purple-600" strokeWidth={2} />
+                                            ) : (
+                                                `${numComplete}/${numAchieve}`
+                                            )}
+                                        </span>
+                                    </div>
+                                );
+                            })}
                         </div>
-                        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-linear-to-r from-purple-400 to-purple-600 rounded-full"
-                                style={{ width: `${levelProgressPercent}%` }}
-                            />
-                        </div>
-                        <div className="flex items-center justify-between text-xs text-slate-500 mt-2">
-                            <span>{currentUserLevelXp}/{currentLevelXP} XP</span>
-                            <span>{xpToNextLevel} XP to next level</span>
+                        <div className="grid grid-cols-2 gap-3 mt-5">
+                            <button className="h-10 rounded-xl bg-purple-100 text-purple-700 text-sm font-semibold hover:bg-purple-200 transition-colors">
+                                View All Goals
+                            </button>
+                            <button
+                                disabled
+                                className="h-10 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed"
+                            >
+                                <Lock className="w-3.5 h-3.5" strokeWidth={2} /> Claim (3/8)
+                            </button>
                         </div>
                     </div>
 
@@ -414,60 +408,6 @@ const AchievementListPage = () => {
                                 <Lock className="w-3.5 h-3.5" strokeWidth={2} /> Claim (3/8)
                             </button>
                         </div>
-                    </div>
-
-                    {/* All Player */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                        <div className="flex items-center justify-between mb-5">
-                            <h2 className="text-lg font-bold text-slate-900">Top Learner</h2>
-                            <button 
-                            onClick={() => navigate('/achievements/leaderboard')}
-                                className="text-sm font-semibold text-purple-500 hover:text-purple-700"
-                            >
-                                See All
-                            </button>
-                        </div>
-                        <div className="space-y-3">
-                            {topLearners.map((learner, i) => {
-                                const isCurrentUser = learner.id === currentUserID;
-                                return (
-                                    <div
-                                        key={i}
-                                        className={`flex items-center gap-3 p-2 rounded-xl transition-all ${
-                                            isCurrentUser
-                                                ? 'bg-purple-100 border-2 border-purple-400'
-                                                : ''
-                                        }`}
-                                    >
-                                        <Medal className={`w-5 h-5 shrink-0 ${learner.medal}`} strokeWidth={2} />
-                                        <div className="w-8 h-8 rounded-full bg-purple-200 flex items-center justify-center text-purple-700 text-xs font-bold shrink-0">
-                                            {learner.username.charAt(0)}
-                                        </div>
-                                        <span className="flex-1 text-sm font-semibold text-slate-800 truncate">{learner.username}</span>
-                                        <span className="text-sm font-bold text-slate-900">{learner.total_xp} XP</span>
-                                    </div>
-                                );
-                            })}
-                        </div>
-
-                        {/* Divider - 3 dots */}
-                        {!isUserInTopThree && (
-                            <div className="flex justify-center items-center my-1">
-                                <span className="text-2xl text-slate-400 font-bold">•••</span>
-                            </div>
-                        )}
-
-                        {/* User's row & only show if not in top 3 */}
-                        {!isUserInTopThree && (
-                            <div className="flex items-center gap-3 bg-purple-100 rounded-xl px-3 py-2.5">
-                                <span className="w-5 text-center text-sm font-bold text-purple-700 shrink-0">{currentUserPosition}</span>
-                                <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-                                    {currentUsername.charAt(0).toUpperCase()}
-                                </div>
-                                <span className="flex-1 text-sm font-bold text-slate-900 truncate">{currentUsername}</span>
-                                <span className="text-sm font-bold text-slate-900">{totalXp} XP</span>
-                            </div>
-                        )}
                     </div>
                 </div>
             </div>

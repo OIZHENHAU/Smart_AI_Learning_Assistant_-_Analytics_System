@@ -24,17 +24,6 @@ const getAllBadges = async () => {
     }
 };
 
-const getAllPlayers = async () => {
-    try {
-        const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_ALL_USER_XP);
-        return response.data;
-
-    } catch (error) {
-        console.error("Fail to get all players at the service due to: " + error);
-        throw error;
-    }
-};
-
 const getAllUnlockFeatures = async () => {
     try {
         const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_ALL_UNLOCK_FEATURES);
@@ -53,17 +42,6 @@ const getAllDailyGoals = async () => {
 
     } catch (error) {
         console.error("Fail to get all daily goals at the service due to: " + error);
-        throw error;
-    }
-};
-
-const getCurrentLevelAndXP = async () => {
-    try {
-        const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_CURRENT_LEVEL_AND_XP);
-        return response.data;
-
-    } catch (error) {
-        console.error("Fail to get the current level and XP at the service due to: " + error);
         throw error;
     }
 };
@@ -156,28 +134,6 @@ const useFreezeTimerFeature = async () => {
     }
 };
 
-const getLeaderboardByLevel = async () => {
-    try {
-        const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_LEADERBOARD_BY_LEVEL);
-        return response.data;
-
-    } catch (error) {
-        console.error("Fail to get the leaderboard of all useers based on their level and XP at the service due to: " + error);
-        throw error;
-    }
-};
-
-const getLeaderboardByAchievements = async () => {
-    try {
-        const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_LEADERBOARD_BY_ACHIEVEMENTS);
-        return response.data;
-
-    } catch (error) {
-        console.error("Fail to get the leaderboard of all users based on their number of achievements at the service due to: " + error);
-        throw error;
-    }
-};
-
 const updateDailyGoalProgress = async (eventType, amount) => {
     try {
         const response = await axiosInstance.post(API_PATHS.ACHIEVEMENT.UPDATE_DAILY_GOALS_PROGRESS, { eventType, amount });
@@ -187,15 +143,13 @@ const updateDailyGoalProgress = async (eventType, amount) => {
         console.error("Fail to update the daily goals progress at the service due to: " + error);
         throw error;
     }
-}
+};
 
 const achievementService = {
     getAchievementStatistics,
     getAllBadges,
-    getAllPlayers,
     getAllUnlockFeatures,
     getAllDailyGoals,
-    getCurrentLevelAndXP,
     postAllDailyGoals,
     postAllBadges,
     postAllUnlockFeatures,
@@ -204,8 +158,6 @@ const achievementService = {
     getFreezeFeature,
     getShieldFeature,
     useFreezeTimerFeature,
-    getLeaderboardByLevel,
-    getLeaderboardByAchievements,
     updateDailyGoalProgress
 };
 

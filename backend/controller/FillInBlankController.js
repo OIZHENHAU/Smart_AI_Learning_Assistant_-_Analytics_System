@@ -263,7 +263,6 @@ export const submitSet = async (req, res, next) => {
 
         let correctBlanks = 0;
         let wrongBlanks = 0;
-        let totalEarnLevelXP = 0;
         const userAnswers = [];
 
         for (const answer of answers) {
@@ -292,45 +291,21 @@ export const submitSet = async (req, res, next) => {
             answersByQuestion.get(questionId).push(isCorrect);
         }
 
-        //XP is only awarded per fully-correct question, same spirit as Quiz's per-question XP
-        for (const [questionId, results] of answersByQuestion.entries()) {
-            const question = set.questions.find(q => q.id === questionId);
-            const questionXP = question?.num_xp || 0;
-            const allBlanksCorrect = results.every(Boolean);
+        let totalEarnPoints = 0;
 
-            totalEarnLevelXP += allBlanksCorrect ? questionXP : -questionXP;
+        for (const results of answersByQuestion.values()) {
+            if (results.every(Boolean)) {
+                totalEarnPoints += 1;
+            }
         }
 
         const totalBlanks = correctBlanks + wrongBlanks;
         const score = totalBlanks > 0 ? Math.round((correctBlanks / totalBlanks) * 100) : 0;
 
-        let totalEarnPoints = ((correctBlanks - wrongBlanks) <= 0) ? 0 : correctBlanks - wrongBlanks;
-
-        await FillInBlank.submitSet({
-            setId,
-            score,
-            completedAt: new Date()
-        });
+        await FillInBlank.submitSet({ setId, score, completedAt: new Date() });
 
         await Achievement.updateEarnPoints({ userId, earnPoints: totalEarnPoints });
         await Achievement.updateDailyGoalProgress({ userId, eventType: 'quiz', amount: 1 });
-        await Achievement.updateDailyGoalProgress({ userId, eventType: 'xp', amount: Math.max(totalEarnLevelXP, 0) });
-
-        const allLevel = await Achievement.retrieveAllLevelXP();
-        const currentAchievementStatistics = await Achievement.displayAchievementStatistic(userId);
-
-        let newLevelXP = currentAchievementStatistics[0].total_xp + totalEarnLevelXP;
-        let currentLevel = currentAchievementStatistics[0].current_level;
-
-        for (const level of allLevel) {
-            if (newLevelXP >= level.level_length) {
-                currentLevel = level.level_number;
-            } else {
-                break;
-            }
-        }
-
-        await Achievement.updateLevelAndXP({ userId, newLevel: currentLevel, newLevelXP });
 
         res.status(200).json({
             success: true,
@@ -340,7 +315,6 @@ export const submitSet = async (req, res, next) => {
                 correctBlanks,
                 totalBlanks,
                 percentage: score,
-                xp_gain: totalEarnLevelXP,
                 total_earn_points: totalEarnPoints,
                 userAnswers
             },
@@ -399,13 +373,6 @@ export const getSetResult = async (req, res, next) => {
             };
         });
 
-        let totalEarnXP = detailedResults.reduce((total, result) => {
-            const question = set.questions.find(q => q.id === result.questionId);
-            const questionXP = question ? question.num_xp : 0;
-
-            return result.isCorrect ? total + questionXP : total - questionXP;
-        }, 0);
-
         res.status(200).json({
             success: true,
             data: {
@@ -415,8 +382,7 @@ export const getSetResult = async (req, res, next) => {
                     documentTitle: set.document_title,
                     score: set.score,
                     totalQuestions: set.total_questions,
-                    completedAt: set.completed_at,
-                    totalEarnXP: totalEarnXP
+                    completedAt: set.completed_at
                 },
                 results: detailedResults
             },

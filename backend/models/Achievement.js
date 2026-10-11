@@ -7,7 +7,7 @@ const Achievement = {
         try {
             const [result] = await connection.execute(
                 `
-                SELECT a.id, a.current_level, a.total_points, a.current_steak, a.total_xp, a.current_rank
+                SELECT a.id, a.current_level, a.total_points, a.current_steak, a.current_rank
                 FROM achievements a
                 WHERE a.user_id = ?
                 `, [userId]
@@ -55,11 +55,10 @@ const Achievement = {
                 SELECT
                     u.id,
                     u.username,
-                    COALESCE(a.total_xp, 0) AS total_xp,
-                    COALESCE(a.current_level, 0) AS current_level
+                    COALESCE(a.total_points, 0) AS total_points
                 FROM users u
                 LEFT JOIN achievements a ON u.id = a.user_id
-                ORDER BY a.total_xp DESC, u.username ASC
+                ORDER BY a.total_points DESC, u.username ASC
                 `
             );
 
@@ -244,78 +243,7 @@ const Achievement = {
             connection.release();
         }
     },
-    
-    async retrieveAllLevelXP() {
-        const connection = await db.getConnection();
 
-        try {
-            const [allLevel] = await connection.execute(
-                `
-                SELECT gl.level_number, gl.level_length
-                FROM gamification_level gl
-                ORDER BY gl.level_number ASC
-                `
-            );
-
-            return allLevel;
-            
-        } catch (error) {
-            console.error("Fail to retrieve all the level at the achievement js due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
-        }
-    },
-
-    async updateLevelAndXP({ userId, newLevel, newLevelXP }) {
-        const connection = await db.getConnection();
-
-        try {
-            await connection.execute(
-                `
-                UPDATE achievements
-                SET current_level = ?,
-                    total_xp = ?
-                WHERE user_id = ?
-                `, [newLevel, newLevelXP, userId]
-            );
-
-            return true;
-
-        } catch (error) {
-            console.error("Fail to update the user level and new XP at the Achievement due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
-        }
-    },
-
-    async getCurrentLevelAndXP(userId) {
-        const connection = await db.getConnection();
-
-        try {
-            const [userLevelAndXP] = await connection.execute(
-                `
-                SELECT a.current_level, a.total_xp, gl.level_length
-                FROM achievements a
-                JOIN gamification_level gl
-                    ON a.current_level = gl.level_number
-                WHERE a.user_id = ?
-                `, [userId]
-            );
-
-            return userLevelAndXP[0];
-
-        } catch (error) {
-            console.error("Fail to retrieve the current level and XP at the Achievement due to: " + error);
-            throw error;
-            
-        } finally {
-            connection.release();
-        }
-    },
 
     async addDailyGoals(userId) {
         const connection = await db.getConnection();
@@ -327,7 +255,7 @@ const Achievement = {
                 VALUES (?, 0, 'Complete 3 quizzes', 'quiz', 3, FALSE, NOW()),
                           (?, 0, 'Study for 30 minutes', 'study_time', 30, FALSE, NOW()),
                           (?, 0, 'Chat with AI assistant 10 times', 'chat', 10, FALSE, NOW()),
-                          (?, 0, 'Gain 100XP', 'xp', 100, FALSE, NOW()),
+                          (?, 0, 'Gain at least 10 points', 'points', 10, FALSE, NOW()),
                           (?, 0, 'Upload 2 documents', 'upload', 2, FALSE, NOW())
                 `, [userId, userId, userId, userId, userId]
             );
@@ -574,84 +502,8 @@ const Achievement = {
         } finally {
             connection.release();
         }
-    },
-
-    async getLeaderboardByLevel() {
-        const connection = await db.getConnection();
-
-        try {
-            const [allUserLevel] = await connection.execute(
-                `
-                SELECT u.username, a.current_level, a.total_xp
-                FROM achievements a
-                    JOIN users u ON u.id = a.user_id
-                ORDER BY a.total_xp DESC
-                `
-            );
-
-            return allUserLevel;
-
-        } catch (error) {
-            console.error("Fail to get the leaderboard by level at the Achievement due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
-
-        }
-    },
-
-    async getLeaderboardByNumOfBadges() {
-        const connection = await db.getConnection();
-
-        try {
-            const [allUserNumAchievement] = await connection.execute(
-                `
-                SELECT u.id AS user_id, u.username, bg.id AS badge_id, 
-                        bg.title, bg.image_path
-                FROM users u
-                LEFT JOIN badges bg
-                    ON bg.user_id = u.id AND bg.is_unlocked = TRUE
-                ORDER BY u.username ASC
-                `
-            );
-
-            //Group the flat rows into the one entry per user, each carry their unlock badges
-            const leaderboardMap = new Map();
-
-            for (const row of allUserNumAchievement) {
-                if (!leaderboardMap.has(row.user_id)) {
-                    leaderboardMap.set(row.user_id, {
-                        userId: row.user_id,
-                        username: row.username,
-                        badges: []
-                    });
-                }
-
-                //bg.id is null when the LEFT JOIN found no unlock badges for this user
-                if (row.badge_id) {
-                    leaderboardMap.get(row.user_id).badges.push({
-                        id: row.badge_id,
-                        title: row.title,
-                        image_path: row.image_path
-                    });
-                }
-            }
-
-            //Rank by number of unlocked badges in DESC order
-            const leaderboard = Array.from(leaderboardMap.values()).sort((a, b) => b.badges.length - a.badges.length);
-
-            return leaderboard;
-
-        } catch (error) {
-            console.error("Fail to get the leaderboard by number of achievements at the Achievements due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
-
-        }
     }
+    
 }
 
 export default Achievement;

@@ -47,8 +47,8 @@ const QuizCard = ({quiz, onDelete}) => {
                     </div>
                     <div className='px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg'>
                         <span className='text-sm font-semibold text-slate-700'>
-                            {quiz.num_xp}{" "}
-                            {"XP"}
+                            {quiz.num_points}{" "}
+                            {"Points"}
                         </span>
                     </div>
                 </div>
