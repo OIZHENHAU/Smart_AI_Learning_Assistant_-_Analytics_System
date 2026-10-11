@@ -34,7 +34,9 @@ export const getDashboard = async (req, res, next) => {
                  GROUP BY time_of_day`,
                 [userId]
             );
+
             timePatternRows = timePattern;
+            
         } catch (sessionErr) {
             console.warn("Study session data unavailable:", sessionErr.message);
         }
@@ -120,3 +122,121 @@ export const endSession = async (req, res, next) => {
         next(error);
     }
 }
+
+export const getTopicList = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const { search, startDate, endDate } = req.query;
+
+        const limitNumOfTopics = 10;
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const offset = (page - 1) * limitNumOfTopics;
+
+        let whereClause = `WHERE d.user_id = ? AND d.topic IS NOT NULL AND d.topic != ''`;
+        const params = [userId];
+
+        if (search && search.trim()) {
+            const searchTerm = `%${search.trim()}%`;
+            whereClause += ` AND (d.topic LIKE ? OR d.title LIKE ?)`;
+            params.push(searchTerm, searchTerm);
+        }
+
+        //Start date search bar
+        if (startDate) {
+            whereClause += ` AND DATE(d.upload_date) >= ?`;
+            params.push(startDate);
+        }
+
+        //End date search bar
+        if (endDate) {
+            whereClause += ` AND DATE(d.upload_date) <= ?`;
+            params.push(endDate);
+        }
+
+        const [countTopicRows] = await db.execute(
+            `SELECT COUNT(DISTINCT d.topic) AS total FROM documents d ${whereClause}`,
+            params
+        );
+
+        //limitNumOfTopics and offset are integers built above, so they are safe to put directly into the query
+        const [topicRows] = await db.execute(
+            `SELECT d.topic,
+                MIN(d.upload_date) AS upload_date,
+                COUNT(*) AS document_count
+             FROM documents d
+             ${whereClause}
+             GROUP BY d.topic
+             ORDER BY MIN(d.upload_date) DESC
+             LIMIT ${limitNumOfTopics} OFFSET ${offset}`,
+            params
+        );
+
+        const totalTopics = countTopicRows[0].total;
+
+        res.status(200).json({
+            success: true,
+            message: "Topic list fetched successfully.",
+            statusCode: 200,
+            data: topicRows,
+            pagination: {
+                totalPages: Math.ceil(totalTopics / limitNumOfTopics),
+                totalTopics: totalTopics,
+                page: page,
+                limit: limitNumOfTopics
+            }
+        });
+
+    } catch (error) {
+        console.error("Fail to fetch topic list from the document due to: " + error);
+        next(error);
+    }
+
+};
+
+//GET get all the sub-topic and the quiz history for that main topic of the document GET /api/progress/topics/detail?topic=
+export const getSubTopicAndHistoryDetails = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const { topic } = req.query;
+
+        const [subTopicRows] = await db.execute(
+            `SELECT 
+                q.topic, 
+                COUNT(*) AS total_questions,
+                SUM(ua.is_correct) AS correct_answers,
+                ROUND((SUM(ua.is_correct) / COUNT(*)) * 100) AS overall_percentage
+            FROM questions q
+            JOIN user_answers ua ON ua.question_id = q.id
+            JOIN quizzes qz ON qz.id = q.quiz_id
+            JOIN documents d ON d.id = qz.document_id
+            WHERE qz.user_id = ?
+                AND d.topic = ?
+                AND q.topic IS NOT NULL
+                AND q.topic != ''
+            GROUP BY q.topic
+            ORDER BY overall_percentage ASC`,
+            [userId, topic]
+        );
+
+        const [quizRows] = await db.execute(
+            `SELECT qz.id, qz.title, qz.score, qz.total_questions, qz.completed_at
+            FROM quizzes qz
+            JOIN documents d ON d.id = qz.document_id
+            WHERE qz.user_id = ? AND d.topic = ? AND qz.completed_at IS NOT NULL
+            ORDER BY qz.completed_at DESC`,
+            [userId, topic]
+        );
+
+        res.status(200).json({
+            success: true,
+            data: {
+                sub_topics: subTopicRows,
+                quizzes: quizRows
+            }
+        });
+
+    } catch (error) {
+        console.error("Fail to fetch sub-topics and history details due to: " + error);
+        next(error);
+    }
+};

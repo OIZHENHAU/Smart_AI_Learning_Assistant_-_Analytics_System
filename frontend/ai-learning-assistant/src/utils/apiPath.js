@@ -57,7 +57,9 @@ export const API_PATHS = {
     PROGRESS: {
         GET_DASHBOARD: "/api/progress/dashboard",
         GET_START_SESSION: "/api/progress/session/start",
-        GET_END_SESSION: (sessionId) => `/api/progress/session/${sessionId}/end`
+        GET_END_SESSION: (sessionId) => `/api/progress/session/${sessionId}/end`,
+        GET_TOPIC_LIST: "/api/progress/topics",
+        GET_SUB_TOPIC_HISTORY_DETAILS: `/api/progress/topics/detail`
     },
     DASHBOARD: {
         GET_MAIN_DASHBOARD: "/api/dashboard/main-dashboard"
