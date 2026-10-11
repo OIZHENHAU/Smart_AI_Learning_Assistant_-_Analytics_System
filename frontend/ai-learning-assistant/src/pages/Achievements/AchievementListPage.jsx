@@ -34,7 +34,7 @@ const getUnlockFeaturesIcon = (uf) => {
     if (key.includes('flashcards')) return NotepadText;
     if (key.includes('fill-in-blanks')) return NotebookPenIcon;
     return Star;
-}
+};
 
 const AchievementListPage = () => {
     const { user } = useAuth();
@@ -46,7 +46,7 @@ const AchievementListPage = () => {
     const [allUnlockFeatures, setAllUnlockFeatures] = useState([]);
     const [confirmFeature, setConfirmFeature] = useState(null);
     const [redeemingFeature, setRedeemingFeature] = useState(false);
-    //Navigate used to show the list of achievemnt when click "see all".
+   
     const navigate = useNavigate();
 
     const fetchStatistics = useCallback(async () => {
@@ -152,9 +152,10 @@ const AchievementListPage = () => {
         );
     }
 
-    //Achievemnt Statistics Calculation
+    //tHE Achievemnt Statistics
     const totalPoints = achievementStatistic?.total_points ?? 0;
     const currentStreak = achievementStatistic?.current_steak ?? 0;
+    const unlockedBadges = allUnlockBadges.filter((badge) => badge.is_unlocked).length;
     const username = user?.username || 'Learner';
 
     //The two stat cards: Total Points and Current Streak
@@ -180,25 +181,21 @@ const AchievementListPage = () => {
             {/* Profile picture with the total points and the current steak */}
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center gap-6">
                 <UserAvatar image={user?.profileImage} className="w-36 h-36" iconClassName="w-20 h-20" />
-                <div className="flex-1 min-w-0">
-                    <h2 className="text-xl text-slate-900 break-words mb-3">{username}</h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-                        {statCards.map((stat, index) => (
-                            <div key={index} className="bg-white border border-slate-200 rounded-2xl flex items-center gap-4 shadow-lg shadow-slate-200/50 p-6">
-                                <div className={`w-12 h-12 rounded-xl ${stat.bg} flex items-center justify-center shrink-0`}>
-                                    <stat.icon className={`w-6 h-6 ${stat.iconColor}`} strokeWidth={2} />
-                                </div>
-                                <div>
-                                    <div className="text-xs text-slate-500 leading-tight">
-                                        {stat.label}
-                                    </div>
-                                    <div className="text-2xl font-bold text-slate-900">
-                                        {stat.value}
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-
+                <div className="min-w-0">
+                    <h2 className="text-2xl font-bold text-slate-900 break-words">{username}</h2>
+                    <div className="flex flex-wrap gap-3 mt-3">
+                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
+                            <p className="text-xs tracking-wide text-slate-500 uppercase">Achievement</p>
+                            <p className="text-2xl text-slate-900 mt-1">{unlockedBadges}</p>
+                        </div>
+                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
+                            <p className="text-xs tracking-wide text-slate-500 uppercase">Points</p>
+                            <p className="text-2xl text-slate-900 mt-1">{totalPoints}</p>
+                        </div>
+                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
+                            <p className="text-xs tracking-wide text-slate-500 uppercase">Streak</p>
+                            <p className="text-2xl text-slate-900 mt-1">{currentStreak}</p>
+                        </div>
                     </div>
                 </div>
             </div>

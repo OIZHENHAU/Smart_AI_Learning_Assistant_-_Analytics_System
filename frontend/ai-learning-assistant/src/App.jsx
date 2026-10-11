@@ -15,9 +15,7 @@ import QuizResultPage from './pages/Quizzes/QuizResultPage';
 import ProgressPage from './pages/Progress/ProgressPage';
 import { useAuth } from "../src/context/AuthContext"
 import AchievementListPage from './pages/Achievements/AchievementListPage';
-import AllBadgesPage from './pages/Achievements/AllBadgesPage';
 import AllFeaturesPage from './pages/Achievements/AllFeaturesPage';
-import LeaderboardPage from './pages/Achievements/LeaderboardPage';
 import QuizListPage from './pages/Quizzes/QuizListPage';
 import FillInBlankListPage from './pages/FillInBlank/FillInBlankListPage';
 import FillInBlankTakePage from './pages/FillInBlank/FillInBlankTakePage';
@@ -82,9 +80,7 @@ const App = () => {
                     <Route path="/profile" element={<ProfilePage />} />
                     <Route path='/progress' element={<ProgressPage />}/>
                     <Route path='/achievements' element={<AchievementListPage/>}/>
-                    <Route path='/achievements/badges' element={<AllBadgesPage/>}/>
                     <Route path='/achievements/features' element={<AllFeaturesPage/>}/>
-                    <Route path='/achievements/leaderboard' element={<LeaderboardPage/>}/>
                     <Route path='/scheduling' element={<SchedulingPage/>}/>
                     <Route path='/admin/users' element={<UserManagementPage/>}/>
                     <Route path='/classes' element={<ClassListPage/>}/>

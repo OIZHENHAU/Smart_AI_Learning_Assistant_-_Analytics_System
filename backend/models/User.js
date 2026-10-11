@@ -1,7 +1,7 @@
 import db from '../config/MySQL.js';
 import bcrypt from 'bcryptjs';
 
-const PENDING_APPROVAL_ROLES = ['lecturer', 'parents', 'admin'];
+const PENDING_APPROVAL_ROLES = ['admin'];
 
 const User = {
     //Create User Account

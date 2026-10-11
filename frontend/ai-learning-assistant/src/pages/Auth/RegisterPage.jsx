@@ -2,15 +2,13 @@ import React, { useState } from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import authService from '../../services/AuthService';
 import achievementService from '../../services/AchievementService';
-import { Brain, User, Mail, Lock, ArrowRight, GraduationCap, Presentation, Users, ShieldCheck, Clock } from "lucide-react";
+import { Brain, User, Mail, Lock, ArrowRight, GraduationCap, ShieldCheck, Clock } from "lucide-react";
 import toast from 'react-hot-toast';
 import Modal from '../../components/common/Modal';
 import { saveToken, clearSession } from '../../utils/authStorage';
 
 const ROLE_OPTIONS = [
     { value: 'student', label: 'Student', icon: GraduationCap },
-    { value: 'lecturer', label: 'Lecturer', icon: Presentation },
-    { value: 'parents', label: 'Parent', icon: Users },
     { value: 'admin', label: 'Admin', icon: ShieldCheck }
 ];
 
@@ -70,7 +68,7 @@ const RegisterPage = () => {
             await achievementService.postAllUnlockFeatures();
 
             if (data.user.status === 'pending') {
-                //Lecturer/Parent/Admin accounts need an existing admin to approve them before they can log in.
+                //Admin accounts need an existing admin to approve them before they can log in.
                 setIsPendingModalOpen(true);
             } else {
                 toast.success('Account created! Please log in.');

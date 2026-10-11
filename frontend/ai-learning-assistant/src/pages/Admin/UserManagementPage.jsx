@@ -151,8 +151,6 @@ const UserManagementPage = () => {
                     >
                         <option value="">All Roles</option>
                         <option value="student">Student</option>
-                        <option value="lecturer">Lecturer</option>
-                        <option value="parents">Parent</option>
                         <option value="admin">Admin</option>
                     </select>
                 </div>

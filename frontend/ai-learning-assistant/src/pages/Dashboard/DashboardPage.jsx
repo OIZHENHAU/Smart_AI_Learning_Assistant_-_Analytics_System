@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Spinner from '../../components/common/Spinner';
-import ProgressAvatar from '../../components/common/ProgressAvatar';
 import Pagination from '../../components/common/Pagination';
 import mainDashboardService from '../../services/DashboardService';
+import UserAvatar from '../../components/common/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import { Upload, Languages, Calendar, Bell, TrendingUp, Clock, Award } from 'lucide-react';
@@ -66,12 +66,6 @@ const formatWhen = (value) => moment(value).calendar(null, {
     sameElse: 'D MMM YYYY, HH:mm:ss'
 });
 
-const Stat = ({ label, value }) => (
-    <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
-        <p className="text-xs tracking-wide text-slate-500 uppercase">{label}</p>
-        <p className="text-2xl text-slate-900 mt-1">{value}</p>
-    </div>
-);
 
 const DashboardPage = () => {
     const { user } = useAuth();
@@ -99,7 +93,7 @@ const DashboardPage = () => {
     }
 
     //The user's own app-wide level and experience (from quizzes and fill-in questions), not a class's.
-    const progress = dashboard?.progress || { level: 0, experience: 0, achievements: 0, xpToNext: null, percent: 0 };
+    const progress = dashboard?.progress || { achievements: 0, points: 0, currentStreak: 0 };
     const activities = (dashboard?.activities || []).filter((activity) => ACTIVITY[activity.action]);
     const username = dashboard?.profile?.username || user?.username || 'Learner';
     const displayName = username;
@@ -108,16 +102,24 @@ const DashboardPage = () => {
         <div className="max-w-6xl mx-auto space-y-6">
             {/* Welcome card */}
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center gap-8">
-                <ProgressAvatar image={dashboard?.profile?.profile_image ?? user?.profileImage} percent={progress.percent} badge={progress.experience} />
+                <UserAvatar image={dashboard?.profile?.profile_image ?? user?.profileImage} className="w-36 h-36" iconClassName="w-20 h-20"/>
                 <div className="min-w-0">
                     <h1 className="text-2xl font-bold text-slate-900 break-words">Welcome Back, {displayName}!</h1>
                     <p className="text-sm text-slate-700 mt-1">
-                        {progress.xpToNext === null ? 'You have reached the highest level.' : `${progress.xpToNext} XP to the next level.`}
                     </p>
                     <div className="flex flex-wrap gap-3 mt-3">
-                        <Stat label="Achievements" value={progress.achievements} />
-                        <Stat label="Level" value={progress.level} />
-                        <Stat label="Experience" value={progress.experience} />
+                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
+                            <p className="text-xs tracking-wide text-slate-500 uppercase">Achievement</p>
+                            <p className="text-2xl text-slate-900 mt-1">{progress.achievements}</p>
+                        </div>
+                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
+                            <p className="text-xs tracking-wide text-slate-500 uppercase">Points</p>
+                            <p className="text-2xl text-slate-900 mt-1">{progress.points}</p>
+                        </div>
+                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
+                            <p className="text-xs tracking-wide text-slate-500 uppercase">Streak</p>
+                            <p className="text-2xl text-slate-900 mt-1">{progress.currentStreak}</p>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -33,8 +33,8 @@ const Sidebar = ({isSidebarOpen, toggleSidebar}) => {
         {to: '/fill-in-the-blank', icon: FileQuestion, text: 'Fill-In Questions'},
         {to: '/progress', icon: Activity, text: 'Performance'},
         {to: '/scheduling', icon: CalendarClockIcon, text: "Timetable"},
-        /*{to: '/classes', icon: GraduationCap, text: 'Class', roles: ['student', 'lecturer', 'parents', 'admin']},
-        {to: '/admin/users', icon: Users, text: 'User Management', roles: ['admin']},*/
+        /*{to: '/classes', icon: GraduationCap, text: 'Class', roles: ['student', 'lecturer', 'parents', 'admin']},*/
+        {to: '/admin/users', icon: Users, text: 'User Management', roles: ['admin']},
         {to: '/profile', icon: UserCircle2, text: "Profile"}
     ]
 

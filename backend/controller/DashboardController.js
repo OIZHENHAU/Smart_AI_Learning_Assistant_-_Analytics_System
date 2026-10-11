@@ -5,7 +5,6 @@ import db from '../config/MySQL.js';
 
 const ACTIVITY_PAGE_SIZE = 5;
 
-//Get user's learning statistics GET /api/dashboard/main-page
 //Get user's learning statistics GET /api/progress/dashboard
 export const getMainDashboard = async (req, res, next) => {
     try {
@@ -59,7 +58,9 @@ export const getMainDashboard = async (req, res, next) => {
 
         //Who is looking, with their app-wide level and experience (a user who never earned XP has no achievements row yet).
         const [[viewer]] = await db.execute(
-            `SELECT u.username, u.profile_image, COALESCE(a.total_Points, 0) AS total_points
+            `SELECT u.username, u.profile_image, 
+                COALESCE(a.total_Points, 0) AS total_points,
+                COALESCE(a.current_steak, 0) AS current_steak,
                     (SELECT COUNT(*) FROM badges b WHERE b.user_id = u.id AND b.is_unlocked = TRUE) AS achievements
              FROM users u LEFT JOIN achievements a ON a.user_id = u.id
              WHERE u.id = ?`, [userId]
@@ -67,7 +68,8 @@ export const getMainDashboard = async (req, res, next) => {
 
         const progress = {
             points: Number(viewer.total_points),
-            achievements: viewer.achievements
+            achievements: viewer.achievements,
+            currentStreak: Number(viewer.current_steak)
         };
 
         const activitySource =
