@@ -14,16 +14,6 @@ import CountdownTimer from "../../components/common/CountdownTimer";
 import { useNavigate } from 'react-router-dom';
 
 
-// Determine a suitable icon component for a daily goal based on its fields
-const getGoalIcon = (goal) => {
-    const key = (goal.main_focus || '').toString().toLowerCase();
-    if (key.includes('study_time') || key.includes('minute') || key.includes('time')) return Calendar;
-    if (key.includes('chat') || key.includes('ai') || key.includes('assistant')) return Bot;
-    if (key.includes('quiz') || key.includes('quizzes')) return CheckSquare;
-    if (key.includes('upload') || key.includes('done')) return Upload;
-    return Star;
-};
-
 //Determine a suitable icon components for the unlock features.
 const getUnlockFeaturesIcon = (uf) => {
     const key = (uf.specific_type || "").toString().toLowerCase();
@@ -56,11 +46,10 @@ const AchievementListPage = () => {
             const data = Array.isArray(statisticResponse?.data) ? statisticResponse.data[0] : statisticResponse?.data;
             setAchievementStatistic(data || null);
 
-            //Get all the daily goals of the user and attach an icon component for each
+            //Get all the daily goals of the user
             const allDailyGoalsResponse = await achievementService.getAllDailyGoals();
             const rawDailyGoals = Array.isArray(allDailyGoalsResponse?.data) ? allDailyGoalsResponse.data : [];
-            const goalsWithIcons = rawDailyGoals.map(g => ({ ...g, icon: getGoalIcon(g) }));
-            setAllDailyGoals(goalsWithIcons);
+            setAllDailyGoals(rawDailyGoals);
 
             //Get the meta data time for countdown
             const meta_time = allDailyGoalsResponse.meta || {};
@@ -283,11 +272,10 @@ const AchievementListPage = () => {
                                 const numAchieve = goal.num_achieve ?? 0;
                                 const percent = numAchieve > 0 ? Math.min(100, Math.round((numComplete / numAchieve) * 100)) : 0;
                                 const isComplete = numAchieve > 0 && numComplete >= numAchieve;
-                                const Icon = goal.icon || Calendar;
                                 return (
                                     <div key={i} className="flex items-start gap-3">
                                         <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
-                                            <Icon className="w-4.5 h-4.5 text-purple-600" strokeWidth={2} />
+                                            <Star className="w-4.5 h-4.5 text-purple-600" strokeWidth={2} />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                                 <div className="text-sm font-semibold text-slate-800 mb-1.5">{goal.goal_description}</div>

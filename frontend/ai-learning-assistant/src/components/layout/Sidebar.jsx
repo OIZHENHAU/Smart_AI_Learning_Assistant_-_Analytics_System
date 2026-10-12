@@ -35,6 +35,7 @@ const Sidebar = ({isSidebarOpen, toggleSidebar}) => {
         {to: '/scheduling', icon: CalendarClockIcon, text: "Timetable"},
         /*{to: '/classes', icon: GraduationCap, text: 'Class', roles: ['student', 'lecturer', 'parents', 'admin']},*/
         {to: '/admin/users', icon: Users, text: 'User Management', roles: ['admin']},
+        {to: '/admin/settings', icon: Settings, text: 'Settings', roles: ['admin']},
         {to: '/profile', icon: UserCircle2, text: "Profile"}
     ]
 

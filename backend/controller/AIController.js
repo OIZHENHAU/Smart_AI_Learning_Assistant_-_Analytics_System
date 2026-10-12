@@ -4,6 +4,7 @@ import Flashcard from '../models/Flashcard.js';
 import Quiz from '../models/Quiz.js';
 import FillInBlank from '../models/FillInBlank.js';
 import Achievement from '../models/Achievement.js';
+import Badge from '../models/Badge.js';
 import ChatHistory from '../models/ChatHistory.js';
 import * as geminiService from '../utils/GeminiService.js';
 import { chunkText, findRelevantChunks } from '../utils/TextChunker.js';
@@ -213,6 +214,9 @@ export const generateSummary = async (req, res, next) => {
         }
 
         const summary = await geminiService.generateSummary(document.extracted_text, document.language || 'en');
+
+        //Count the summary for the badges
+        await Badge.addSummaryCount(req.user.id);
 
         res.status(200).json({
             success: true,

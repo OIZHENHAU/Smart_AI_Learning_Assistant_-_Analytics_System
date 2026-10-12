@@ -1,5 +1,6 @@
 import FillInBlank from '../models/FillInBlank.js';
 import Achievement from '../models/Achievement.js';
+import Badge from '../models/Badge.js';
 
 const normalize = (str) => (str || '').toString().trim().toLowerCase();
 
@@ -306,6 +307,8 @@ export const submitSet = async (req, res, next) => {
 
         await Achievement.updateEarnPoints({ userId, earnPoints: totalEarnPoints });
         await Achievement.updateDailyGoalProgress({ userId, eventType: 'quiz', amount: 1 });
+        await Achievement.updateDailyGoalProgress({ userId, eventType: 'point', amount: totalEarnPoints });
+        await Badge.updateBadgeProgress(userId);
 
         res.status(200).json({
             success: true,

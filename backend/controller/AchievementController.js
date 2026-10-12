@@ -1,4 +1,6 @@
 import Achievement from "../models/Achievement.js";
+import Setting from "../models/Setting.js";
+import Badge from "../models/Badge.js";
 
 //Get the achievement statistic GET /api/achievements
 export const displayAchievementStatistic = async (req, res, next) => {
@@ -22,6 +24,8 @@ export const displayAchievementStatistic = async (req, res, next) => {
 export const displayAllBadges = async (req, res, next) => {
     try {
         const userId = req.user.id;
+        //Recalculate the badge progress before showing it
+        await Badge.updateBadgeProgress(userId);
         const badges = await Achievement.displayAllBadges(userId);
 
         res.status(200).json({
@@ -124,7 +128,7 @@ export const getCurrentLevelAndXP = async (req, res, next) => {
 export const postAllDailyGoals = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const daily_goals = await Achievement.addDailyGoals(userId);
+        const daily_goals = await Setting.syncUser(userId);
 
         res.status(200).json({
             success: true,
@@ -142,26 +146,8 @@ export const postAllDailyGoals = async (req, res, next) => {
 export const postAllAchievementBadges = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const baseURL = `http://localhost:${process.env.PORT || 5528}`;
-
-        const ALL_BADGES = [
-            { title: 'Feeling 22', badge_description: 'Everything will be alright', image_path: `${baseURL}/uploads/badges/medium_level22.png`, requirement_type: "streak", specific_type: "", target_value: 0, current_value: 0 },
-            { title: 'Train Expert', badge_description: 'Generate summary for more than 50 times', image_path: `${baseURL}/uploads/badges/medium_training.png`, requirement_type: "summary", specifc_type: "", target_value: 50, current_value: 0 },
-            { title: 'Breakthrough', badge_description: 'Solve correctly on 20 difficulty questions', image_path: `${baseURL}/uploads/badges/medium_breakthrough.png`, requirement_type: "quiz", specific_type: "difficult", target_value: 20, current_value: 0 },
-            { title: 'AI Explorer', badge_description: 'Using AI assistant frequently', image_path: `${baseURL}/uploads/badges/chat-ai-bot.png`, requirement_type: 'chat', specific_type: '', target_value: 100, current_value: 0 },
-            { title: 'Python Expert', badge_description: 'Complete 10 python quizzes', image_path: `${baseURL}/uploads/badges/medium_favpng_snake-ball-python-clip-art.png`, requirement_type: "quiz", specific_type: "python", target_value: 10, current_value: 0 },
-            
-        ];
-
-        const createBadges = await Achievement.addAllBadges({ userId, badgesList: ALL_BADGES });
-        
-        if (!createBadges) {
-            return res.status(400).json({
-                success: false,
-                message: "No badges was created.",
-                statusCode: 400
-            });
-        }
+        //The new user gets the daily goals and badges the admin has set up
+        await Setting.syncUser(userId);
 
         res.status(201).json({
             success: true,

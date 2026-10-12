@@ -22,6 +22,7 @@ import FillInBlankTakePage from './pages/FillInBlank/FillInBlankTakePage';
 import FillInBlankResultPage from './pages/FillInBlank/FillInBlankResultPage';
 import SchedulingPage from './pages/Scheduling/SchedulingPage';
 import UserManagementPage from './pages/Admin/UserManagementPage';
+import SettingsPage from './pages/Admin/SettingsPage';
 import ClassListPage from './pages/Classes/ClassListPage';
 import ClassLayout from './pages/Classes/ClassLayout';
 import ClassPermissionPage from './pages/Classes/ClassPermissionPage';
@@ -83,6 +84,7 @@ const App = () => {
                     <Route path='/achievements/features' element={<AllFeaturesPage/>}/>
                     <Route path='/scheduling' element={<SchedulingPage/>}/>
                     <Route path='/admin/users' element={<UserManagementPage/>}/>
+                    <Route path='/admin/settings' element={<SettingsPage/>}/>
                     <Route path='/classes' element={<ClassListPage/>}/>
                     <Route path='/classes/:classId' element={<ClassLayout/>}>
                         <Route index element={<Navigate to='announcement' replace/>}/>

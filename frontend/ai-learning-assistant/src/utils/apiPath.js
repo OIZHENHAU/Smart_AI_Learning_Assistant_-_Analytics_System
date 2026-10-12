@@ -61,6 +61,9 @@ export const API_PATHS = {
         GET_TOPIC_LIST: "/api/progress/topics",
         GET_SUB_TOPIC_HISTORY_DETAILS: `/api/progress/topics/detail`
     },
+    SETTINGS: {
+        GAMIFICATION: "/api/settings"
+    },
     DASHBOARD: {
         GET_MAIN_DASHBOARD: "/api/dashboard/main-dashboard"
     },

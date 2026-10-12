@@ -1,5 +1,6 @@
 import Quiz from '../models/Quiz.js';
 import Achievement from '../models/Achievement.js';
+import Badge from '../models/Badge.js';
 import User from '../models/User.js';
 
 //Get all quiz from the document GET /api/quizzes/:documentId
@@ -303,6 +304,8 @@ export const submitQuiz = async (req, res, next) => {
 
         //Upsdate the daily goals progress for completed quiz and earn XP
         await Achievement.updateDailyGoalProgress({ userId, eventType: 'quiz', amount: 1 });
+        await Achievement.updateDailyGoalProgress({ userId, eventType: 'point', amount: totalEarnPoints });
+        await Badge.updateBadgeProgress(userId);
 
         res.status(200).json({
             success: true,
