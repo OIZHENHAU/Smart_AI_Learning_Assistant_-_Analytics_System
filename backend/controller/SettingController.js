@@ -1,4 +1,4 @@
-import Setting, { DAILY_GOAL, GOAL_ICON } from '../models/Setting.js';
+import Setting, { DAILY_GOAL } from '../models/Setting.js';
 import { BADGE_TRACK_INFO } from '../models/Badge.js';
 import { removeBadgeImages } from '../config/badgeImageUpload.js';
 
@@ -17,7 +17,6 @@ const validateSettings = (data, fileCount) => {
     for (const goal of data.dailyGoals) {
         if (!isFilled(goal.description)) return "Every daily goal needs a description.";
         if (!FOCUS_KEYS.includes(goal.mainFocus)) return `The daily goal "${goal.description}" tracks something the system does not know.`;
-        if (!GOAL_ICON.includes(goal.goalIcon)) return `The daily goal "${goal.description}" has an unknown icon.`;
         if (!isPositiveInteger(goal.numAchieve)) return `The target number of "${goal.description}" must be a whole number of 1 or more.`;
     }
 
@@ -90,7 +89,7 @@ export const updateSettings = async (req, res, next) => {
             description: goal.description.trim().slice(0, 255),
             mainFocus: goal.mainFocus,
             numAchieve: goal.numAchieve,
-            goalIcon: goal.goalIcon
+            goalIcon: 'star' //every daily goal uses the star icon
         }));
 
         const badges = data.badges.map((badge) => ({

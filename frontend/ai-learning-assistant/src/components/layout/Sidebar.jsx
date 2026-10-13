@@ -64,12 +64,17 @@ const Sidebar = ({isSidebarOpen, toggleSidebar}) => {
                 <nav className={`flex-1 px-3 space-y-1.5 py-6`}>
                     {
                         navLinks.map((link) => {
+                            const active = isActive(link.to);
                             return (
                                 <Link
                                     key={link.to}
                                     to={link.to}
                                     onClick={toggleSidebar}
-                                    className={`group flex items-center gap-3 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900`}
+                                    className={`group flex items-center gap-3 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200
+                                        ${active
+                                            ? "bg-linear-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25"
+                                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                                        }`}
                                 >
                                     <link.icon
                                         size={18}

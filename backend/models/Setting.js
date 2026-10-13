@@ -9,8 +9,6 @@ export const DAILY_GOAL = [
     { key: 'upload', label: 'Documents uploaded' }
 ];
 
-export const GOAL_ICON = ['flame', 'book', 'target', 'compass', 'message', 'star', 'award', 'rotate'];
-
 const deleteMissingRow = async (connection, table, keepId) => {
     if (keepId.length === 0) {
         await connection.execute(`DELETE FROM ${table}`);
