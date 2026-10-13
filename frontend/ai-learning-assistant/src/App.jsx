@@ -23,28 +23,6 @@ import FillInBlankResultPage from './pages/FillInBlank/FillInBlankResultPage';
 import SchedulingPage from './pages/Scheduling/SchedulingPage';
 import UserManagementPage from './pages/Admin/UserManagementPage';
 import SettingsPage from './pages/Admin/SettingsPage';
-import ClassListPage from './pages/Classes/ClassListPage';
-import ClassLayout from './pages/Classes/ClassLayout';
-import ClassPermissionPage from './pages/Classes/ClassPermissionPage';
-import ClassSettingsPage from './pages/Classes/ClassSettingsPage';
-import ClassAnnouncementPage from './pages/Classes/ClassAnnouncementPage';
-import ClassDocumentsPage from './pages/Classes/ClassDocumentsPage';
-import ClassDocumentDetailPage from './pages/Classes/ClassDocumentDetailPage';
-import ClassProblemSetsPage from './pages/Classes/ClassProblemSetsPage';
-import ProblemSetBuilderPage from './pages/Classes/ProblemSetBuilderPage';
-import StudentAttemptPage from './pages/Classes/StudentAttemptPage';
-import StudentAttemptResultPage from './pages/Classes/StudentAttemptResultPage';
-import ClassSubmissionsPage from './pages/Classes/ClassSubmissionsPage';
-import SubmissionGradingPage from './pages/Classes/SubmissionGradingPage';
-import ClassLeaderboardPage from './pages/Classes/ClassLeaderboardPage';
-import ClassVideosPage from './pages/Classes/ClassVideosPage';
-import ClassVideoPage from './pages/Classes/ClassVideoPage';
-import ClassLessonPlansPage from './pages/Classes/ClassLessonPlansPage';
-import ClassCommentsPage from './pages/Classes/ClassCommentsPage';
-import StudentDraftViewPage from './pages/Classes/StudentDraftViewPage';
-import ClassUsersPage from './pages/Classes/ClassUsersPage';
-import ClassUserProfilePage from './pages/Classes/ClassUserProfilePage';
-import ClassHomePage from './pages/Classes/ClassHomePage';
 
 
 const App = () => {
@@ -85,30 +63,6 @@ const App = () => {
                     <Route path='/scheduling' element={<SchedulingPage/>}/>
                     <Route path='/admin/users' element={<UserManagementPage/>}/>
                     <Route path='/admin/settings' element={<SettingsPage/>}/>
-                    <Route path='/classes' element={<ClassListPage/>}/>
-                    <Route path='/classes/:classId' element={<ClassLayout/>}>
-                        <Route index element={<Navigate to='announcement' replace/>}/>
-                        <Route path='home' element={<ClassHomePage/>}/>
-                        <Route path='announcement' element={<ClassAnnouncementPage/>}/>
-                        <Route path='lesson-plan' element={<ClassLessonPlansPage/>}/>
-                        <Route path='documents' element={<ClassDocumentsPage/>}/>
-                        <Route path='documents/:documentId' element={<ClassDocumentDetailPage/>}/>
-                        <Route path='users' element={<ClassUsersPage/>}/>
-                        <Route path='users/:userId' element={<ClassUserProfilePage/>}/>
-                        <Route path='leaderboard' element={<ClassLeaderboardPage/>}/>
-                        <Route path='comments' element={<ClassCommentsPage/>}/>
-                        <Route path='problem-sets/:setId/students/:studentId' element={<StudentDraftViewPage/>}/>
-                        <Route path='problem-sets' element={<ClassProblemSetsPage/>}/>
-                        <Route path='problem-sets/:setId' element={<ProblemSetBuilderPage/>}/>
-                        <Route path='problem-sets/:setId/attempt' element={<StudentAttemptPage/>}/>
-                        <Route path='problem-sets/:setId/attempt/result' element={<StudentAttemptResultPage/>}/>
-                        <Route path='video' element={<ClassVideosPage/>}/>
-                        <Route path='video/:videoId' element={<ClassVideoPage/>}/>
-                        <Route path='settings' element={<ClassSettingsPage/>}/>
-                        <Route path='permission' element={<ClassPermissionPage/>}/>
-                        <Route path='submission' element={<ClassSubmissionsPage/>}/>
-                        <Route path='submission/:attemptId' element={<SubmissionGradingPage/>}/>
-                    </Route>
                 </Route>
 
                 <Route path="*" element={<NotFoundPage />}/>

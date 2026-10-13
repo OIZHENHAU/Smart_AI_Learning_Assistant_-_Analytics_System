@@ -2,11 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import Sidebar from './Sidebar';
 import Header from './Header';
 import progressService from "../../services/ProgressService";
-import { ClassContext } from "../../context/ClassContext";
 
 const AppLayout = ({children}) => {
     const [isSideBarOpen, setIsSideBarOpen] = useState(false);
-    const [currentClass, setCurrentClass] = useState(null);
     const sessionIdRef = useRef(null);
 
     useEffect(() => {
@@ -40,7 +38,6 @@ const AppLayout = ({children}) => {
     }
 
     return (
-        <ClassContext.Provider value={{ currentClass, setCurrentClass }}>
             <div className="flex h-screen bg-neutral-50 text-neutral-900">
                 <Sidebar isSideBarOpen={isSideBarOpen} toggleSidebar={toggleSidebar}/>
                 <div className="flex-1 flex flex-col overflow-hidden">
@@ -50,7 +47,6 @@ const AppLayout = ({children}) => {
                     </main>
                 </div>
             </div>
-        </ClassContext.Provider>
     );
 }
 
