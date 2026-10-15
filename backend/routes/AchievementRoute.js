@@ -11,10 +11,10 @@ import {
     postAllUnlockFeatures,
     redeemUnlockFeature,
     getHintFeature,
-    getFreezeFeature,
     getShieldFeature,
-    useFreezeFeature,
-    updateDailyGoalProgress
+    updateDailyGoalProgress,
+    displayNewUnlockedBadges,
+    markBadgesAsNotified
 } from "../controller/AchievementController.js";
 
 const router = express.Router();
@@ -38,13 +38,13 @@ router.post('/create-unlock-features', postAllUnlockFeatures);
 router.post('/redeem-unlock-feature/:id', redeemUnlockFeature);
 //Get the hint features
 router.get('/get-hint-feature', getHintFeature);
-//Get the freeze features
-router.get('/get-freeze-feature', getFreezeFeature);
 //Get the shield features
 router.get('/get-shield-feature', getShieldFeature);
-//Use freeze timer features
-router.post('/use-freeze-feature', useFreezeFeature);
 //Update the daily goals progress of the user
 router.post('/update-daily-goals', updateDailyGoalProgress);
+//Dispaly the newly unlocked badges to the user
+router.get('/new-badges', displayNewUnlockedBadges);
+//Makr the badges once it shown to the user
+router.post('/badges-notified', markBadgesAsNotified);
 
 export default router;

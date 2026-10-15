@@ -78,7 +78,9 @@ export const API_PATHS = {
         REDEEM_UNLOCK_FEATURE: (id) => `/api/achievements/redeem-unlock-feature/${id}`,
         GET_HINT_FEATURE: "/api/achievements/get-hint-feature",
         GET_SHIELD_FEATURE: "/api/achievements/get-shield-feature",
-        UPDATE_DAILY_GOALS_PROGRESS: "/api/achievements/update-daily-goals"
+        UPDATE_DAILY_GOALS_PROGRESS: "/api/achievements/update-daily-goals",
+        GET_NEW_BADGES: "/api/achievements/new-badges",
+        MARK_BADGES_NOTIFIED: "/api/achievements/badges-notified"
     },
     CALENDAR_EVENTS: {
         GET_ALL_EVENTS: "/api/calendar-events",

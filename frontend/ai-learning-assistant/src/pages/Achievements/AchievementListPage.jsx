@@ -349,7 +349,7 @@ const AchievementListPage = () => {
                                     <td className="py-4 pr-4 text-sm text-slate-600">{badge.badge_description}</td>
                                     <td className="py-4">
                                         <div className="flex items-center justify-between gap-4 mb-1.5">
-                                            <span className="text-sm text-slate-600">- {badge.badge_description}</span>
+                                            <span className="text-sm text-slate-600">- {badge.requirement_label || badge.badge_description}</span>
                                             <span className="text-xs font-semibold text-slate-500 shrink-0">{current}/{target}</span>
                                         </div>
                                         <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">

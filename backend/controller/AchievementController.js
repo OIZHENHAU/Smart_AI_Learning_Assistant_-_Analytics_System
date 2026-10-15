@@ -40,23 +40,6 @@ export const displayAllBadges = async (req, res, next) => {
     }
 }
 
-//Get all the user list GET /api/all-user
-export const displayAllUserXP = async (req, res, next) => {
-    try {
-        const allUsers = await Achievement.displayAllPlayers();
-
-        res.status(200).json({
-            success: true,
-            data: allUsers,
-            statusCode: 200
-        });
-
-    } catch (error) {
-        console.error("Fail to display all user list with XP at the controller due to: " + error);
-        next(error);
-    }
-}
-
 //Get all the unlock features GET /api/all-unlock-features
 export const displayAllUnlockFeatures = async (req, res, next) => {
     try {
@@ -106,23 +89,6 @@ export const displayAllDailyGoals = async (req, res, next) => {
     }
 }
 
-//GET the current level and XP od the user GET /api/current-level-and-xp
-export const getCurrentLevelAndXP = async (req, res, next) => {
-    try {
-        const userId = req.user.id;
-        const currentLevelAndXP = await Achievement.getCurrentLevelAndXP(userId);
-
-        res.status(200).json({
-            success: true,
-            data: currentLevelAndXP,
-            statusCode: 200
-        });
-
-    } catch (error) {
-        console.error("Fail to retrieve the current level and XP at the controller due to: " + error);
-        next(error);
-    }
-}
 
 //POST all the daily goals when the user first create the account POST /api/daily-goals
 export const postAllDailyGoals = async (req, res, next) => {
@@ -257,32 +223,6 @@ export const getHintFeature = async (req, res, next) => {
     }
 }
 
-//GET get the freeze unlock features GET /api/achievements/get-freeze-features
-export const getFreezeFeature = async (req, res, next) => {
-    try {
-        const userId = req.user.id;
-        const freezeFeature = await Achievement.getFreezeUnlockFeature(userId);
-
-        if (!freezeFeature) {
-            return res.status(400).json({
-                success: false,
-                message: "The freeze feature was not available or not found.",
-                statusCode: 400
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: freezeFeature,
-            statusCode: 200
-        });
-
-    } catch (error) {
-        console.error("Fail to get the freeze features at the controller sue to: " + error);
-        next(error);
-    }
-}
-
 //GET get the shield unlock features GET /api/achievements/get-shield-features
 export const getShieldFeature = async (req, res, next) => {
     try {
@@ -309,31 +249,6 @@ export const getShieldFeature = async (req, res, next) => {
     }
 }
 
-//POST use freeze feature on the quiz question POST api/achievements/use-freeze-feature
-export const useFreezeFeature = async (req, res, next) => {
-    try {
-        const userId = req.user.id;
-        const freezeResult = await Achievement.useFreezeUnlockFeature(userId);
-
-        if (!freezeResult) {
-            return res.status(400).json({
-                success: false,
-                message: "Freeze feature was not available or insufficient points.",
-                statusCode: 400
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "The freeze timer was applied successfully.",
-            statusCode: 200
-        });
-
-    } catch (error) {
-        console.error("Fail to use the freeze features at the controller due to: " + error);
-        next(error);
-    }
-}
 
 //POST update the daily goal progress when the user complete a specific event POST /api/achievements/update-daily-goal
 export const updateDailyGoalProgress = async (req, res, next) => {
@@ -359,6 +274,53 @@ export const updateDailyGoalProgress = async (req, res, next) => {
 
     } catch (error) {
         console.error("Fail to update the daily goal progress at the controller due to: " + error);
+        next(error);
+    }
+}
+
+//GET get the badges that was just unlocked by the user GET /api/achievements/new-badges
+export const displayNewUnlockedBadges = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        await Badge.updateBadgeProgress(userId);
+        const newBadges = await Achievement.getNewUnlockedBadges(userId);
+
+        res.status(200).json({
+            success: true,
+            data: newBadges,
+            statusCode: 200
+        });
+
+    } catch (error) {
+        console.error("Fail to display the new unlocked badges at the controller ude to: " + error);
+        next(error);
+    }
+}
+
+//POST update the mark of the badges once shown to the user POST /api/acheivements/badges-notified
+export const markBadgesAsNotified = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const { allBadges } = req.body;
+
+        if (!Array.isArray(allBadges) || allBadges.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "The badges were currently empty.",
+                statusCode: 400
+            });
+        }
+
+        await Achievement.markBadgesAsNotified({ userId, allBadges });
+
+        res.status(200).json({
+            success: true,
+            message: "The badges was motified to the user and was marked.",
+            statusCode: 200    
+        });
+
+    } catch (error) {
+        console.error("Fail to mark the badges as already notified to the user at the controlelr due to: " + error);
         next(error);
     }
 }

@@ -101,17 +101,6 @@ const getHintFeature = async () => {
     }
 };
 
-const getFreezeFeature = async () => {
-    try {
-        const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_FREEZE_FEATURE);
-        return response.data;
-
-    } catch (error) {
-        console.error("Fail to get the freeze features at the service due to: " + error);
-        throw error;
-    }
-};
-
 const getShieldFeature = async () => {
     try {
         const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_SHIELD_FEATURE);
@@ -119,17 +108,6 @@ const getShieldFeature = async () => {
 
     } catch (error) {
         console.error("Fail to get the shield features at the service due to: " + error);
-        throw error;
-    }
-};
-
-const useFreezeTimerFeature = async () => {
-    try {
-        const response = await axiosInstance.post(API_PATHS.ACHIEVEMENT.USE_FREEZE_FEATURE);
-        return response.data;
-         
-    } catch (error) {
-        console.error("Fail to use the freeze timer features at the service due to: " + error);
         throw error;
     }
 };
@@ -145,6 +123,29 @@ const updateDailyGoalProgress = async (eventType, amount) => {
     }
 };
 
+const getNewUnlockedBadges = async () => {
+    try {
+        const response = await axiosInstance.get(API_PATHS.ACHIEVEMENT.GET_NEW_BADGES);
+        return response.data;
+
+    } catch (error) {
+        console.error("FAil to get the newly unlocked badges at the service due to: " + error);
+        throw error;
+
+    }
+};
+
+const markBadgesAsNotified = async (allBadges) => {
+    try {
+        const response = await axiosInstance.post(API_PATHS.ACHIEVEMENT.MARK_BADGES_NOTIFIED, { allBadges });
+        return response.data;
+
+    } catch (error) {
+        console.error("FAil to mark the badges at the service after display it to the user due to: " + error);
+        throw error;
+    }
+};
+
 const achievementService = {
     getAchievementStatistics,
     getAllBadges,
@@ -155,10 +156,10 @@ const achievementService = {
     postAllUnlockFeatures,
     redeemUnlockFeature,
     getHintFeature,
-    getFreezeFeature,
     getShieldFeature,
-    useFreezeTimerFeature,
-    updateDailyGoalProgress
+    updateDailyGoalProgress,
+    getNewUnlockedBadges,
+    markBadgesAsNotified
 };
 
 export default achievementService;

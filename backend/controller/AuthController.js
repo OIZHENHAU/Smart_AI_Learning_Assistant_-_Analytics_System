@@ -91,7 +91,7 @@ export const login = async(req, res, nxt) => {
         if (!isPasswordMatch) {
             return res.status(400).json({
                 success: false,
-                error: "Invalid password.",
+                error: "Invalid email or password.",
                 statusCode: 400
             });
         }

@@ -1,4 +1,5 @@
 import db from '../config/MySQL.js';
+import { BADGE_TRACK_INFO } from './Badge.js';
 
 const Achievement = {
     async displayAchievementStatistic(userId) {
@@ -26,6 +27,7 @@ const Achievement = {
 
     async displayAllBadges(userId) {
         const connection = await db.getConnection();
+        const badgeRequirementLabel = Object.fromEntries(BADGE_TRACK_INFO.map(({key, label}) => [key, label]));
 
         try {
             const [allBadges] = await connection.execute(
@@ -34,6 +36,11 @@ const Achievement = {
                 WHERE bg.user_id = ? OR bg.user_id IS NULL
                 `, [userId]
             );
+
+            allBadges = allBadges.map(badge => ({
+                ...badge,
+                requirement_label: badgeRequirementLabel[badge.requirement_type] ?? null
+            }));
 
             return allBadges;
 
@@ -497,6 +504,57 @@ const Achievement = {
 
         } catch (error) {
             console.error("Fail to use freeze features on the question at the Achievement due to: " + error);
+            throw error;
+
+        } finally {
+            connection.release();
+        }
+    },
+
+    async getNewUnlockedBadges(userId) {
+        const connection = await db.getConnection();
+        
+        try {
+            const [newBadges] = await connection.execute(
+                `
+                SELECT bg.id, bg.title, bg.image_path, bg.badge_description
+                FROM badges bg
+                WHERE bg.user_id = ? AND bg.is_unlocked = TRUE AND bg.is_notified = FALSE
+                ORDER BY bg.id ASC
+                `, [userId]
+            );
+
+            return newBadges;
+
+        } catch (error) {
+            console.error("Fail to retrieve the new unlocked badges at the Achievement due to: " + error);
+            throw error;
+
+        } finally {
+            connection.release();
+
+        }
+    },
+
+    // Mark the badges as notified to the user if the badges already dispaly at the pop-up.
+    async markBadgesAsNotified({ userId, allBadges }) {
+        const connection = await db.getConnection();
+
+        try {
+            const placeholders = allBadges.map(() => '?').join(', ');
+
+            await connection.execute(
+                `UPDATE badges
+                SET is_notified = TRUE
+                WHERE user_id = ? AND id IN (${placeholders})`
+                , 
+                [userId, ...allBadges]
+            );
+
+            return true;
+
+        } catch (error) {
+            console.error("Fail to mark the badges as notified at the Achievement due to: " + error);
             throw error;
 
         } finally {
