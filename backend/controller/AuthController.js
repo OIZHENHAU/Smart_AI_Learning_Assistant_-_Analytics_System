@@ -468,7 +468,20 @@ export const forgotPassword = async(req, res, next) => {
         await User.saveResetToken(user.id, hashResetToken(rawToken));
 
         const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
-        await sendResetPasswordEmail(user.email, user.username, resetUrl);
+
+        try {
+            await sendResetPasswordEmail(user.email, user.username, resetUrl);
+
+        } catch (error) {
+            console.error("Fail to send the reset password email due to: " + error);
+            await User.clearResetToken(user.id);
+            
+            return res.status(500).json({
+                success: false,
+                error: "Unable to send the email. Please try it again later.",
+                statusCode: 500
+            });
+        }
 
         return res.status(200).json({
             success: true,
@@ -479,6 +492,7 @@ export const forgotPassword = async(req, res, next) => {
     } catch (error) {
         console.error("Fail to send the reset password email to the user at the controller due to: " + error);
         next(error);
+
     }
 };
 

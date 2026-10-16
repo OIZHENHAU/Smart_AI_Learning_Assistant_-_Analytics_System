@@ -92,13 +92,13 @@ const ResetPasswordPage = () => {
                 ) : (
                     <div className="space-y-6 text-center">
                         <div className="flex justify-center">
-                            <div className="w-20 h-20 rounded-full bg-green-50 flex items-center justify-center">
-                                <CheckCircle2 className="w-12 h-12 text-green-600" strokeWidth={2} />
+                            <div className="w-20 h-20 rounded-full bg-purple-50 flex items-center justify-center">
+                                <CheckCircle2 className="w-12 h-12 text-purple-600" strokeWidth={2} />
                             </div>
                         </div>
                         <h1 className="text-2xl font-bold text-slate-900">Password Reset Successful.</h1>
                         <p className="text-sm text-slate-500">
-                            Your password has been updated. You can close this page or go back to the login page to sign in your new password,
+                            Password has been updated. You can close this page and sign in your new password.
                         </p>
                         <Link 
                             to="/login"

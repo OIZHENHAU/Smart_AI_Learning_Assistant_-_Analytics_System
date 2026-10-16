@@ -4,8 +4,8 @@ import authService from '../../services/AuthService';
 import { AlertCircle, Mail, MailCheck, ChevronLeft } from 'lucide-react';
 
 const ForgotPasswordPage = () => {
-    const location = useLocation();
-    const [email, setEmail] = useState(location.state?.email || '');
+    //const location = useLocation();
+    const [email, setEmail] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [emailSent, setEmailSent] = useState(false);
@@ -59,6 +59,7 @@ const ForgotPasswordPage = () => {
                                 </div>
                                 <input 
                                     type="email"
+                                    autoComplete='off'
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder='you@example.com'
@@ -86,14 +87,13 @@ const ForgotPasswordPage = () => {
                 ) : (
                     <div className='space-y-6 text-center'>
                         <div className='flex justify-center'>
-                            <div className='w-20 h-20 rounded-full bg-green-50 flex items-center justify-center'>
-                                <MailCheck className='w-12 h-12 text-green-600' strokeWidth={2} />
+                            <div className='w-20 h-20 rounded-full bg-purple-50 flex items-center justify-center'>
+                                <MailCheck className='w-12 h-12 text-purple-600' strokeWidth={2} />
                             </div>
                         </div>
                         <h1 className='text-2xl font-bold text-slate-900'>Check Your Email</h1>
                         <p className='text-sm text-slate-500'>
                             We have sent the password reset instruction to <span className='font-semibold text-slate-700'>{email}</span>.
-                            The link will be expire in 15 minutes.
                         </p>
                         <p className='text-xs text-slate-400'>Didn't receive the email? Check your spam folder or {' '}
                             <button

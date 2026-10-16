@@ -121,7 +121,7 @@ const LoginPage = () => {
                         {error && (
                             <p className="text-sm text-slate-600 text-center">
                                 Forgot Password? {' '}
-                                <Link to='/forgot-password' state={{email}}
+                                <Link to='/forgot-password'
                                     className="font-semibold text-purple-600 hover:text-purple-700 transition-colors"
                                 >
                                     Forgot Password
