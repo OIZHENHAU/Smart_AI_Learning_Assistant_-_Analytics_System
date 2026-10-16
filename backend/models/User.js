@@ -257,6 +257,30 @@ const User = {
         } finally {
             connection.release();
         }
+    },
+
+    async saveResetToken(userId, tokenHash) {
+        await db.execute(
+            `UPDATE users
+            SET reset_token_hash = ?, reset_token_expires = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+            WHERE id = ?`,
+            [tokenHash, userId]
+        );
+    },
+
+    async findIsValidResetToken(tokenHash) {
+        const [rows] = await db.execute(
+            `SELECT * FROM users WHERE reset_token_hash = ? AND reset_token_expires > NOW()`,
+            [tokenHash]
+        );
+        return rows[0];
+    },
+
+    async clearResetToken(userId) {
+        await db.execute(
+            `UPDATE users SET reset_token_hash = NULL, reset_token_expires = NULL WHERE id = ?`,
+            [userId]
+        );
     }
 };
 

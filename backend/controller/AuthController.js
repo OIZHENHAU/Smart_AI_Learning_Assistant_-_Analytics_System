@@ -1,5 +1,7 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import crypto from "crypto";
+import { sendResetPasswordEmail } from "../utils/EmailService.js";
 import { removeProfileImageFile } from "../config/profileImageUpload.js";
 
 const ALLOWED_ROLES = ['student', 'lecturer', 'parents', 'admin'];
