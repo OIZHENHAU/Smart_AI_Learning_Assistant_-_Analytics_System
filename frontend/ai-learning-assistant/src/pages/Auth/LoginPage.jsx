@@ -118,6 +118,17 @@ const LoginPage = () => {
                             </div>
                         )}
 
+                        {error && (
+                            <p className="text-sm text-slate-600 text-center">
+                                Forgot Password? {' '}
+                                <Link to='/forgot-password' state={{email}}
+                                    className="font-semibold text-purple-600 hover:text-purple-700 transition-colors"
+                                >
+                                    Forgot Password
+                                </Link>
+                            </p>
+                        )}
+
                         <button onClick={handleSubmit} disabled={loading}
                             className="w-full h-12 flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors duration-200 mt-2">
                             {loading ? (

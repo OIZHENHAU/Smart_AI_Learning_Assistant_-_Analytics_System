@@ -11,7 +11,7 @@ const transporter = nodeemailer.createTransport({
 });
 
 export const sendResetPasswordEmail = async (email, username, resetUrl) => {
-    await transporter.sendEmail({
+    await transporter.sendMail({
         from: `"LearnAI" <${process.env.EMAIL_USER}>`,
         to: email,
         subject: "Reset your LearnAI password.",
@@ -21,13 +21,13 @@ export const sendResetPasswordEmail = async (email, username, resetUrl) => {
                 <p> Hello ${username}, </p>
                 <p>
                 We received a request to reset your password. Please click the button below to reset your password.
-                The link will be expire in <b>15 minutes</b>.
+                The link will expire in <b>15 minutes</b>.
                 </p>
                 <p style='text-align: center; margin: 24px 0;'>
                     <a href="${resetUrl}" style="background: #9333ea; color: #fff; padding: 12px 24px;
                         border-radius: 8px; text-decoration: none; font-weight: bold;">Reset Password</a>
                 </p>
-                <p style="color: #64748b; font-size: 12px;">If you did not request for this, please ignore thie email as well. Thank you</p>
+                <p style="color: #64748b; font-size: 12px;">If you did not request for this, please ignore this email as well. Thank you</p>
             </div>
         `
     });

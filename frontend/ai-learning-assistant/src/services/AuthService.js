@@ -148,9 +148,31 @@ const removeProfileImage = async () => {
     }
 };
 
+const forgotPassword = async (email) => {
+    try {
+        const response = await axiosInstance.post(API_PATHS.AUTH.FORGOT_PASSWORD, { email });
+        return response.data;
+
+    } catch (error) {
+        console.error("Fail to request a forgot password email at the service due to: " + error);
+        throw error.response?.data || error;
+    }
+};
+
+const resetPassword = async (token, newPassword, confirmPassword) => {
+    try {
+        const response = await axiosInstance.post(API_PATHS.AUTH.RESET_PASSWORD(token), { newPassword, confirmPassword });
+        return response.data;
+
+    } catch (error) {
+        console.error("Fail to reset the password at the service due to: " + error);
+        throw error.response?.data || error;
+    }
+}
+
 const authService = {
     login, register, getProfile, updateProfile, changePassword, deleteAccount, uploadProfileImage, removeProfileImage,
-    getAllUsersForAdmin, approveUser, deactivateUser, deleteUserByAdmin
+    getAllUsersForAdmin, approveUser, deactivateUser, deleteUserByAdmin, forgotPassword, resetPassword
 };
 
 export default authService;

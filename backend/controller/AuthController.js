@@ -83,7 +83,7 @@ export const login = async(req, res, nxt) => {
         if (!validUser) {
             return res.status(400).json({
                 success: false,
-                error: "The email is not yet registered.",
+                error: "Invalid email or password.",
                 statusCode: 400
             });
         }
@@ -435,5 +435,97 @@ export const deleteAccount = async(req, res, nxt) => {
         console.error("Fail to delete account due to: " + error);
         nxt(error);
     }
+};
+
+function hashResetToken(token) {
+    return crypto.createHash('sha256').update(token).digest('hex');
 }
+
+//POST when user click submit for the forogt password: POST /api/auth/forgot-password
+export const forgotPassword = async(req, res, next) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                error: "Please provide your email.",
+                statusCode: 400
+            });
+        }
+
+        const user = await User.findMatchEmail(email);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                error: "No such user exist in our system.",
+                statusCode: 404
+            });
+        }
+
+        const rawToken = crypto.randomBytes(32).toString('hex');
+        await User.saveResetToken(user.id, hashResetToken(rawToken));
+
+        const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
+        await sendResetPasswordEmail(user.email, user.username, resetUrl);
+
+        return res.status(200).json({
+            success: true,
+            message: "Password reset link has been sent to your email.",
+            statusCode: 200
+        });
+
+    } catch (error) {
+        console.error("Fail to send the reset password email to the user at the controller due to: " + error);
+        next(error);
+    }
+};
+
+//POST reset the user password: POST /api/auth/reset-password/:token
+export const resetPassword = async(req, res, next) => {
+    try {
+        const { token } = req.params;
+        const { newPassword, confirmPassword } = req.body;
+
+        if (!newPassword || newPassword.length < 5) {
+            return res.status(400).json({
+                success: false,
+                error: "The password must be at least 5 characters.",
+                statusCode: 400
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                error: "The new password is not the same as the confirm password.",
+                statusCode: 400
+            });
+        }
+
+        const user = await User.findIsValidResetToken(hashResetToken(token));
+
+        if (!user) {
+            return res.status(400).json({
+                success: false,
+                error: "This reset link is invalid or has expired. Please request a new one.",
+                statusCode: 400
+            });
+        }
+
+        await User.updateNewPassword(user.id, newPassword);
+        await User.clearResetToken(user.id);
+
+        return res.status(200).json({
+            success: true,
+            message: "The password has been reset successfully.",
+            statusCode: 200
+        });
+
+    } catch (error) {
+        console.error("Fail to reset the password at the controller due to: " + error);
+        next(error);
+    }
+};
 

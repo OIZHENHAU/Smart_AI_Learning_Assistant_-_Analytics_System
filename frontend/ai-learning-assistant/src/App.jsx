@@ -23,6 +23,8 @@ import FillInBlankResultPage from './pages/FillInBlank/FillInBlankResultPage';
 import SchedulingPage from './pages/Scheduling/SchedulingPage';
 import UserManagementPage from './pages/Admin/UserManagementPage';
 import SettingsPage from './pages/Admin/SettingsPage';
+import ForgotPasswordPage from './pages/Auth/ForgotPasswordPage';
+import ResetPasswordPage from './pages/Auth/ResetPasswordPage';
 
 
 const App = () => {
@@ -43,6 +45,8 @@ const App = () => {
 
                 <Route path="/login" element={<LoginPage />}/>
                 <Route path="/register" element={<RegisterPage />}/>
+                <Route path="/forgot-password" element={<ForgotPasswordPage />}/>
+                <Route path="/reset-password/:token" element={<ResetPasswordPage />}/>
 
                 <Route element={<ProtectedRoute />}>
                     <Route path='/dashboard' element={<DashboardPage />}/>

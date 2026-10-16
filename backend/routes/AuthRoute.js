@@ -13,7 +13,9 @@ import {
     deactivateUserAccount,
     adminDeleteUser,
     uploadProfileImage,
-    removeProfileImage
+    removeProfileImage,
+    forgotPassword,
+    resetPassword
 } from "../controller/AuthController.js";
 import { handleProfileImageUpload } from '../config/profileImageUpload.js';
 
@@ -45,5 +47,8 @@ router.get('/admin/users', protect, requireRole('admin'), getAllUsersForAdmin);
 router.post('/admin/users/:id/approve', protect, requireRole('admin'), approveUserAccount);
 router.post('/admin/users/:id/deactivate', protect, requireRole('admin'), deactivateUserAccount);
 router.delete('/admin/users/:id', protect, requireRole('admin'), adminDeleteUser);
+
+router.post("/forgot-password", body('email').isEmail().normalizeEmail(), forgotPassword);
+router.post("/reset-password/:token", resetPassword);
 
 export default router;

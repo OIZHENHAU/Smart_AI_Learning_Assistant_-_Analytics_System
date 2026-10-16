@@ -12,7 +12,9 @@ export const API_PATHS = {
         ADMIN_GET_USERS: "/api/auth/admin/users",
         ADMIN_APPROVE_USER: (id) => `/api/auth/admin/users/${id}/approve`,
         ADMIN_DEACTIVATE_USER: (id) => `/api/auth/admin/users/${id}/deactivate`,
-        ADMIN_DELETE_USER: (id) => `/api/auth/admin/users/${id}`
+        ADMIN_DELETE_USER: (id) => `/api/auth/admin/users/${id}`,
+        FORGOT_PASSWORD: "/api/auth/forgot-password",
+        RESET_PASSWORD: (token) => `/api/auth/reset-password/${token}`
     },
     DOCUMENT: {
         UPLOAD: "/api/documents/upload",
