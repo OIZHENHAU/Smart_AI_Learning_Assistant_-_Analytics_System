@@ -144,7 +144,7 @@ const LoginPage = () => {
                             Don't have an account?{' '}
                             <Link to="/register" className="font-semibold text-purple-600 hover:text-purple-700 transition-colors">Sign Up</Link>
                         </p>
-                        <p className="text-xs text-slate-400">By continuing, you agree to our Terms & Privacy Policy.</p>
+                        <p className="text-xs text-slate-400">Once continuing. You're agree to our Terms & Privacy Policy.</p>
                     </div>
                 </div>
             </div>

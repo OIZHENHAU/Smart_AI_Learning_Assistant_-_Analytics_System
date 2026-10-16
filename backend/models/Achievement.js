@@ -30,7 +30,7 @@ const Achievement = {
         const badgeRequirementLabel = Object.fromEntries(BADGE_TRACK_INFO.map(({key, label}) => [key, label]));
 
         try {
-            const [allBadges] = await connection.execute(
+            let [allBadges] = await connection.execute(
                 `
                 SELECT * FROM badges bg
                 WHERE bg.user_id = ? OR bg.user_id IS NULL
