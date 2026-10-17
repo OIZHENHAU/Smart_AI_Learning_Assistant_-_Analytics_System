@@ -211,6 +211,7 @@ const Achievement = {
                 UPDATE daily_goal
                 SET number_complete = 0,
                     completed = FALSE,
+                    is_claimed = FALSE,
                     last_reset = NOW()
                 WHERE DATE(last_reset) < CURDATE()
                 `
@@ -248,71 +249,6 @@ const Achievement = {
 
         } finally {
             connection.release();
-        }
-    },
-
-
-    async addDailyGoals(userId) {
-        const connection = await db.getConnection();
-
-        try {
-            await connection.execute(
-                `
-                INSERT INTO daily_goal (user_id, number_complete, goal_description, main_focus, num_achieve, completed, last_reset)
-                VALUES (?, 0, 'Complete 3 quizzes', 'quiz', 3, FALSE, NOW()),
-                          (?, 0, 'Study for 30 minutes', 'study_time', 30, FALSE, NOW()),
-                          (?, 0, 'Chat with AI assistant 10 times', 'chat', 10, FALSE, NOW()),
-                          (?, 0, 'Gain at least 10 points', 'points', 10, FALSE, NOW()),
-                          (?, 0, 'Upload 2 documents', 'upload', 2, FALSE, NOW())
-                `, [userId, userId, userId, userId, userId]
-            );
-
-            return true;
-
-        } catch (error) {
-            console.error("Fail to add daily goals at the Achievement due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
-        }
-    },
-    
-    async addAllBadges({ userId, badgesList }) {
-        const connection = await db.getConnection();
-
-        try {
-            if (!Array.isArray(badgesList) || badgesList.length === 0) {
-                return false;
-            }
-
-            // build placeholders and params for batch insert
-            const placeholders = badgesList.map(() => '(?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
-            const params = [];
-            for (const b of badgesList) {
-                const title = b.title || "";
-                const imagePath = b.image_path || "";
-                const badge_description = b.badge_description || "";
-                const requirement_type = b.requirement_type || "";
-                const specific_type = b.specific_type || "";
-                const target_value = b.target_value || 0;
-                const current_value = b.current_value || 0;
-                
-                params.push(title, imagePath, badge_description, requirement_type, specific_type, target_value, current_value, userId ?? null);
-            }
-
-            const sql = `INSERT INTO badges (title, image_path, badge_description, requirement_type, specific_type, target_value, current_value, user_id) VALUES ${placeholders}`;
-            await connection.execute(sql, params);
-
-            return true;
-
-        } catch (error) {
-            console.error("Fail to create all badges at the Achievement due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
-
         }
     },
 
@@ -488,29 +424,6 @@ const Achievement = {
         }
     },
 
-    async useFreezeUnlockFeature(userId) {
-        const connection = await db.getConnection();
-
-        try {
-            const [result] = await connection.execute(
-                `
-                UPDATE unlocked_features uf
-                SET uf.num_unlock = uf.num_unlock - 1
-                WHERE uf.user_id = ? AND uf.specific_type = 'stop' AND uf.num_unlock > 0
-                `, [userId]
-            );
-
-            return result.affectedRows > 0;
-
-        } catch (error) {
-            console.error("Fail to use freeze features on the question at the Achievement due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
-        }
-    },
-
     async getNewUnlockedBadges(userId) {
         const connection = await db.getConnection();
         
@@ -555,6 +468,60 @@ const Achievement = {
 
         } catch (error) {
             console.error("Fail to mark the badges as notified at the Achievement due to: " + error);
+            throw error;
+
+        } finally {
+            connection.release();
+        }
+    },
+
+    async claimDailyGoal({ userId, goalId }) {
+        const connection = await db.getConnection();
+
+        try {
+            await connection.beginTransaction();
+
+            const [claimRow] = await connection.execute(
+                `UPDATE daily_goal
+                SET is_claimed = TRUE
+                WHERE id = ? AND user_id = ?
+                AND number_complete >= num_achieve
+                AND is_claimed = FALSE`,
+                [goalId, userId]
+            );
+
+            if (claimRow.affectedRows === 0) {
+                await connection.rollback();
+                return {
+                    success: false,
+                    message: "This daily goal is not completed yet or has already been claimed."
+                };
+            }
+
+            await connection.execute(
+                `UPDATE achievements
+                SET total_points = total_points + 1
+                WHERE user_id = ?`, [userId]
+            );
+
+            const [achievementRows] = await connection.execute(
+                `SELECT total_points 
+                FROM achievements
+                WHERE user_id = ?`,
+                [userId]
+            );
+
+            await connection.commit();
+
+            return {
+                success: true,
+                goal_id: Number(goalId),
+                total_points: achievementRows[0]?.total_points ?? 0
+            };
+
+        } catch (error) {
+            await connection.rollback();
+            console.error("Fail tom claim the daily goal witht the id: " + goalId + " at the Achievement due to: " + error);
             throw error;
 
         } finally {

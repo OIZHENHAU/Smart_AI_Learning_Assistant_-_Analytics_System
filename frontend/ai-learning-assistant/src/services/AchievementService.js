@@ -146,6 +146,17 @@ const markBadgesAsNotified = async (allBadges) => {
     }
 };
 
+const claimDailyGoal = async (id) => {
+    try {
+        const response = await axiosInstance.post(API_PATHS.ACHIEVEMENT.CLAIM_DAILY_GOAL(id));
+        return response.data;
+
+    } catch (error) {
+        console.error("Fail to calim the daily goal at the service due to: " + error);
+        throw error;
+    }
+};
+
 const achievementService = {
     getAchievementStatistics,
     getAllBadges,
@@ -159,7 +170,8 @@ const achievementService = {
     getShieldFeature,
     updateDailyGoalProgress,
     getNewUnlockedBadges,
-    markBadgesAsNotified
+    markBadgesAsNotified,
+    claimDailyGoal
 };
 
 export default achievementService;

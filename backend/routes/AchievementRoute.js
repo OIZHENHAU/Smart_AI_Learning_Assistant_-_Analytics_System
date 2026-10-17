@@ -14,7 +14,8 @@ import {
     getShieldFeature,
     updateDailyGoalProgress,
     displayNewUnlockedBadges,
-    markBadgesAsNotified
+    markBadgesAsNotified,
+    claimDailyGoal
 } from "../controller/AchievementController.js";
 
 const router = express.Router();
@@ -46,5 +47,7 @@ router.post('/update-daily-goals', updateDailyGoalProgress);
 router.get('/new-badges', displayNewUnlockedBadges);
 //Makr the badges once it shown to the user
 router.post('/badges-notified', markBadgesAsNotified);
+//Clim the reward point of a completed daily foal
+router.post('/claim-daily-goal/:id', claimDailyGoal);
 
 export default router;

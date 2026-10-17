@@ -82,7 +82,8 @@ export const API_PATHS = {
         GET_SHIELD_FEATURE: "/api/achievements/get-shield-feature",
         UPDATE_DAILY_GOALS_PROGRESS: "/api/achievements/update-daily-goals",
         GET_NEW_BADGES: "/api/achievements/new-badges",
-        MARK_BADGES_NOTIFIED: "/api/achievements/badges-notified"
+        MARK_BADGES_NOTIFIED: "/api/achievements/badges-notified",
+        CLAIM_DAILY_GOAL: (id) => `/api/achievements/claim-daily-goal/${id}`
     },
     CALENDAR_EVENTS: {
         GET_ALL_EVENTS: "/api/calendar-events",

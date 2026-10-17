@@ -324,3 +324,34 @@ export const markBadgesAsNotified = async (req, res, next) => {
         next(error);
     }
 }
+
+//POST claim the reward point of a compleetd daily goal POT /api/achievements/claim-daily-goal/:id
+export const claimDailyGoal = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const goalId = req.params.id;
+
+        const result = await Achievement.claimDailyGoal({ userId, goalId });
+
+        if (!result.success) {
+            return res.status(400).json({
+                success: false,
+                message: result.message,
+                statusCode: 400
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: {
+                goal_id: result.goal_id,
+                total_points: result.total_points
+            },
+            statusCode: 200
+        });
+
+    } catch (error) {
+        console.error("Fail to claim the daily goal at the controller due to: " + error);
+        next(error);
+    }
+}

@@ -4,11 +4,8 @@ import Spinner from "../../components/common/Spinner";
 import UserAvatar from "../../components/common/UserAvatar";
 import achievementService from "../../services/AchievementService";
 import { useAuth } from "../../context/AuthContext";
-import {
-    Award, Flame, Lock, Shield, Bot, Gift,
-    Star, CheckSquare, Calendar, NotepadText,
-    Trophy, BadgeCheckIcon, Upload, Snowflake,
-    AlertTriangleIcon, NotebookPenIcon
+import { Award, Flame, Lock, Shield, Bot, Gift, Star, CheckSquare, Calendar, NotepadText,
+        Trophy, BadgeCheckIcon, Upload, Snowflake, AlertTriangleIcon, NotebookPenIcon, Check
 } from 'lucide-react';
 import CountdownTimer from "../../components/common/CountdownTimer";
 import { useNavigate } from 'react-router-dom';
@@ -17,13 +14,29 @@ import { useNavigate } from 'react-router-dom';
 //Determine a suitable icon components for the unlock features.
 const getUnlockFeaturesIcon = (uf) => {
     const key = (uf.specific_type || "").toString().toLowerCase();
-    if (key.includes('hint')) return Bot;
-    if (key.includes('block')) return Shield;
-    if (key.includes('extra attempt')) return AlertTriangleIcon;
-    if (key.includes('stop')) return Snowflake;
-    if (key.includes('flashcards')) return NotepadText;
-    if (key.includes('fill-in-blanks')) return NotebookPenIcon;
-    return Star;
+
+    if (key.includes('hint')) {
+        return Bot;
+
+    } else if (key.includes('block')) {
+        return Shield;
+
+    } else if (key.includes('extra attempt')) {
+        return AlertTriangleIcon;
+
+    } else if (key.includes('stop')) {
+        return Snowflake;
+
+    } else if (key.includes('flashcards')) {
+        return NotepadText;
+
+    } else if (key.includes('fill-in-blanks')) {
+        return NotebookPenIcon;
+
+    } else {
+        return Star;
+    }
+
 };
 
 const AchievementListPage = () => {
@@ -36,6 +49,7 @@ const AchievementListPage = () => {
     const [allUnlockFeatures, setAllUnlockFeatures] = useState([]);
     const [confirmFeature, setConfirmFeature] = useState(null);
     const [redeemingFeature, setRedeemingFeature] = useState(false);
+    const [claimedGoalId, setClaimedGoalId] = useState(null);
    
     const navigate = useNavigate();
 
@@ -84,6 +98,29 @@ const AchievementListPage = () => {
             setLoading(false);
         }
     }, []);
+
+    const handleClaimDailyGoal = async (goal) => {
+        if (claimedGoalId) {
+            return;
+        }
+        setClaimedGoalId(goal.id);
+
+        try {
+            const response = await achievementService.claimDailyGoal(goal.id);
+
+            setAllDailyGoals((prev) => prev.map((g) => (g.id === goal.id) ? { ...g, is_claimed: 1} : g));
+            setAchievementStatistic((prev) => ({ ...prev, total_points: response?.data?.total_points ?? (prev?.total_points ?? 0) + 1 }));
+            toast.success("1 point calimed successfully.");
+
+        } catch (error) {
+            const message = error?.response?.data?.message || "Failed to claim the daily goals."
+            toast.error(message);
+
+        } finally {
+            setClaimedGoalId(null);
+
+        }
+    }
 
     useEffect(() => {
         let cancelled = false;
@@ -145,12 +182,12 @@ const AchievementListPage = () => {
     const totalPoints = achievementStatistic?.total_points ?? 0;
     const currentStreak = achievementStatistic?.current_steak ?? 0;
     const unlockedBadges = allUnlockBadges.filter((badge) => badge.is_unlocked).length;
-    const username = user?.username || 'Learner';
 
-    //The two stat cards: Total Points and Current Streak
-    const statCards = [
-        { label: 'Total Points', value: totalPoints, bg: 'bg-purple-100', icon: Gift, iconColor: 'text-purple-500' },
-        { label: 'Current Streak', value: currentStreak, bg: 'bg-red-100', icon: Flame, iconColor: 'text-red-500' }
+    //The three stat cards: Total Points, Current Streak and Total Achievements
+    const statsHeaderCards = [
+        { label: 'Total Points', value: totalPoints, backgroundColour: 'bg-purple-100', icon: Gift, iconColour: 'text-purple-500' },
+        { label: 'Current Streak', value: currentStreak, backgroundColour: 'bg-red-100', icon: Flame, iconColour: 'text-red-500' },
+        { label: 'Total Achievements', value: unlockedBadges, backgroundColour: 'bg-amber-400', icon: Award, iconColour: 'text-white' }
     ];
 
     return (
@@ -167,26 +204,19 @@ const AchievementListPage = () => {
                 </div>
             </div>
 
-            {/* Profile picture with the total points and the current steak */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center gap-6">
-                <UserAvatar image={user?.profileImage} className="w-36 h-36" iconClassName="w-20 h-20" />
-                <div className="min-w-0">
-                    <h2 className="text-2xl font-bold text-slate-900 break-words">{username}</h2>
-                    <div className="flex flex-wrap gap-3 mt-3">
-                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
-                            <p className="text-xs tracking-wide text-slate-500 uppercase">Achievement</p>
-                            <p className="text-2xl text-slate-900 mt-1">{unlockedBadges}</p>
+            {/* Tortal points, current dtreak and total achievements */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {statsHeaderCards.map(({ label, value, backgroundColour, icon: Icon, iconColour }) => (
+                    <div key={label} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center gap-4">
+                        <div className={`w-14 h-14 rounded-xl ${backgroundColour} flex items-center justify-center shrink-0`}>
+                            <Icon className={`w-7 h-7 ${iconColour}`} strokeWidth={2} />
                         </div>
-                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
-                            <p className="text-xs tracking-wide text-slate-500 uppercase">Points</p>
-                            <p className="text-2xl text-slate-900 mt-1">{totalPoints}</p>
-                        </div>
-                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
-                            <p className="text-xs tracking-wide text-slate-500 uppercase">Streak</p>
-                            <p className="text-2xl text-slate-900 mt-1">{currentStreak}</p>
+                        <div>
+                            <p className="text-sm text-slate-500">{label}</p>
+                            <p className="text-2xl font-bold text-slate-900">{value}</p>
                         </div>
                     </div>
-                </div>
+                ))}
             </div>
             
 
@@ -253,6 +283,7 @@ const AchievementListPage = () => {
                             
                         </div>
                     </div>
+                    
                     {/* Daily Goals */}
                     <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                         <div className="flex items-center justify-between mb-5">
@@ -266,44 +297,70 @@ const AchievementListPage = () => {
                                 )}
                             </span>
                         </div>
-                        <div className="space-y-4">
-                            {allDailyGoals.map((goal, i) => {
+                        
+                        <div className="space-y-4 max-h-72 overflow-y-auto pr-2">
+                            {allDailyGoals.length === 0 && (
+                                <p className="text-sm text-slate-400 text-center py-4">No daily goals yet.</p>
+                            )}
+
+                            {allDailyGoals.map((goal) => {
                                 const numComplete = goal.number_complete ?? 0;
                                 const numAchieve = goal.num_achieve ?? 0;
-                                const percent = numAchieve > 0 ? Math.min(100, Math.round((numComplete / numAchieve) * 100)) : 0;
-                                const isComplete = numAchieve > 0 && numComplete >= numAchieve;
+                                const percent = (numAchieve > 0) ? Math.min(100, Math.round((numComplete / numAchieve) * 100)) : 0;
+                                const isComplete = (numAchieve > 0) && (numComplete >= numAchieve);
+                                const isClaimed = !!goal.is_claimed;
+                                const isGoalNowClaimed = claimedGoalId === goal.id;
+                                const GoalIcon = Star;
+
                                 return (
-                                    <div key={i} className="flex items-start gap-3">
+                                    <div key={goal.id} className="flex items-center gap-3">
                                         <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
-                                            <Star className="w-4.5 h-4.5 text-purple-600" strokeWidth={2} />
+                                            <GoalIcon className="w-4.5 h-4.5 text-purple-600" strokeWidth={2}/>
                                         </div>
+
                                         <div className="flex-1 min-w-0">
-                                                <div className="text-sm font-semibold text-slate-800 mb-1.5">{goal.goal_description}</div>
+                                            <div className="text-sm font-semibold text-slate-800 mb-1.5 truncate">{goal.goal_description}</div>
                                             <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                                <div className="h-full rounded-full bg-purple-500" style={{ width: `${percent}%` }} />
+                                                <div className="h-full rounded-full bg-purple-500 transition-all" style={{ width: `${percent}%` }}/>
                                             </div>
                                         </div>
-                                        <span className={`text-xs font-semibold shrink-0 mt-1 ${isComplete ? 'text-purple-600' : 'text-slate-500'}`}>
+
+                                        <span className="text-xs font-semibold shrink-0 w-10 text-right text-slate-500">
                                             {isComplete ? (
-                                                <BadgeCheckIcon className="w-4 h-4 text-purple-600" strokeWidth={2} />
+                                                <BadgeCheckIcon className="w-4 h-4 text-purple-600 ml-auto" strokeWidth={2} />
                                             ) : (
                                                 `${numComplete}/${numAchieve}`
                                             )}
                                         </span>
+
+                                        { /* Daily Goal Button */ }
+                                        {!isComplete ? (
+                                            <button
+                                                disabled
+                                                className="w-24 h-10 shrink-0 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center cursor-not-allowed"
+                                            >
+                                                <Lock className="w-4 h-4" strokeWidth={2} />
+                                            </button>
+                                        ) : isClaimed ? (
+                                            <button
+                                                disabled
+                                                className="w-24 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-400 text-sm font-semibold flex items-center justify-center gap-1 cursor-not-allowed"
+                                            >
+                                                <Check className="w-4 h-4" strokeWidth={2.5}/> Claimed
+                                            </button>
+                                        ) : (
+                                            <button
+                                                onClick={() => handleClaimDailyGoal(goal)}
+                                                disabled={isGoalNowClaimed}
+                                                className="w-24 h-10 shrink-0 rounded-xl bg-linear-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white text-sm font-semibold shadow-lg shadow-purple-500/25 active:scale-95 transition-all disabled:opacity-60"
+                                            >
+                                                {isGoalNowClaimed ? '...' : 'Claim'}
+                                            </button>
+                                        ) }
                                     </div>
                                 );
                             })}
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 mt-5">
-                            <button className="h-10 rounded-xl bg-purple-100 text-purple-700 text-sm font-semibold hover:bg-purple-200 transition-colors">
-                                View All Goals
-                            </button>
-                            <button
-                                disabled
-                                className="h-10 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold flex items-center justify-center gap-1.5 cursor-not-allowed"
-                            >
-                                <Lock className="w-3.5 h-3.5" strokeWidth={2} /> Claim (3/8)
-                            </button>
+
                         </div>
                     </div>
             </div>
