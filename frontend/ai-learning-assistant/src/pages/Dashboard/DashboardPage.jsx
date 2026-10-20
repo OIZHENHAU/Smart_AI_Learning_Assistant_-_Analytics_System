@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Spinner from '../../components/common/Spinner';
-import Pagination from '../../components/common/Pagination';
 import mainDashboardService from '../../services/DashboardService';
 import UserAvatar from '../../components/common/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
@@ -48,41 +47,28 @@ const features = [
     },
 ];
 
-//What each kind of activity says and where its "View" leads.
 const ACTIVITY = {
     document_uploaded: { label: 'Uploaded Document', path: (a) => `/documents/${a.item_id}` },
     flashcards_created: { label: 'Created Flashcards', path: (a) => `/documents/${a.document_id}/flashcards` },
-    quiz_attempted: { label: 'Attempted Quiz', path: (a) => `/quizzes/${a.item_id}` },
-    quiz_finished: { label: 'Finished Quiz', path: (a) => `/quizzes/${a.item_id}/results` },
-    fill_blank_attempted: { label: 'Attempted Fill-In Questions', path: (a) => `/fill-in-the-blank/${a.item_id}` },
-    fill_blank_finished: { label: 'Finished Fill-In Questions', path: (a) => `/fill-in-the-blank/${a.item_id}/results` }
+    quiz_created: { label: 'Created Quiz', path: (a) => `/quizzes/quiz/${a.item_id}` },
+    fill_blank_created: { label: 'Created Fill-In-Blank Questions', path: (a) => `/fill-in-the-blank/${a.item_id}` }
 };
-
-//"Today, 21:41:10", "Yesterday, 09:02:44", or the full date for anything older.
-const formatWhen = (value) => moment(value).calendar(null, {
-    sameDay: '[Today], HH:mm:ss',
-    lastDay: '[Yesterday], HH:mm:ss',
-    lastWeek: 'D MMM YYYY, HH:mm:ss',
-    sameElse: 'D MMM YYYY, HH:mm:ss'
-});
 
 
 const DashboardPage = () => {
     const { user } = useAuth();
     const [dashboard, setDashboard] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [activityPage, setActivityPage] = useState(1);
 
-    //Runs on mount, then again whenever the Recent Activity page changes (the spinner only shows the first time).
     useEffect(() => {
-        mainDashboardService.getMainDashboard(activityPage)
+        mainDashboardService.getMainDashboard()
             .then((result) => setDashboard(result.data))
             .catch((error) => {
                 toast.error('Fail to fetch the main dashboard data at the page.');
                 console.error(error);
             })
             .finally(() => setLoading(false));
-    }, [activityPage]);
+    }, []);
 
     if (loading) {
         return (
@@ -148,27 +134,24 @@ const DashboardPage = () => {
                 </div>
 
                 {activities.length > 0 ? (
-                    <div className="divide-y divide-slate-100">
+                    <div className="max-h-[400px] overflow-y-auto pr-2 divide-y divide-slate-100">
                         {activities.map((activity) => {
-                            const kind = ACTIVITY[activity.action];
+                            const activity_type = ACTIVITY[activity.action];
                             return (
-                                <div key={`${activity.action}-${activity.item_id}`} className="flex items-center justify-between py-4">
+                                <div key={`${activity.action}-${activity.item_id}`} className="flex items-center justify-between py-4 pr-4">
                                     <div className="flex items-start gap-3 min-w-0">
                                         <div className="w-2.5 h-2.5 rounded-full bg-purple-500 mt-1.5 shrink-0" />
                                         <div className="min-w-0">
-                                            <p className="text-sm font-semibold text-slate-900 break-words">{kind.label}: {activity.title}</p>
-                                            <p className="text-xs text-slate-400 mt-0.5">{formatWhen(activity.happened_at)}</p>
+                                            <p className="text-sm font-semibold text-slate-900 break-words">{activity_type.label}: {activity.title}</p>
+                                            <p className="text-xs text-slate-400 mt-0.5">Created on {moment(activity.created_at).format("MMM D, YYYY")}</p>
                                         </div>
                                     </div>
-                                    <Link to={kind.path(activity)} className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-colors shrink-0 ml-4">
+                                    <Link to={activity_type.path(activity)} className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-colors shrink-0 ml-4">
                                         View
                                     </Link>
                                 </div>
                             );
                         })}
-                        <div className="pt-5">
-                            <Pagination page={activityPage} totalPages={dashboard?.activity_pages || 1} onChange={setActivityPage} />
-                        </div>
                     </div>
                 ) : (
                     <div className="text-center py-10">

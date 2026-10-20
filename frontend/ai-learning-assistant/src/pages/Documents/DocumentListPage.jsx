@@ -14,7 +14,6 @@ const LANGUAGES = [
     { code: 'ta', label: 'தமிழ்', flag: 'IN' }
 ];
 
-const FILTER_INPUT = 'w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400';
 const OTHER_TOPIC = '__other__';
 
 const DocumentListPage = () => {
@@ -274,14 +273,17 @@ const DocumentListPage = () => {
                     <div className="flex flex-wrap items-end gap-4 w-full mb-8">
                         <div className="flex-1 min-w-[220px] flex flex-col gap-1.5">
                             <label htmlFor="document-search" className="text-sm font-medium text-slate-700">Title or File Name:</label>
-                            <input id="document-search" type="text" value={search} onChange={(e) => setSearch(e.target.value)} className={FILTER_INPUT} />
+                            <input id="document-search" type="text" value={search} onChange={(e) => setSearch(e.target.value)} 
+                                className='w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400' />
                         </div>
                         <div className="flex-[1.4] min-w-[280px] flex flex-col gap-1.5">
                             <span className="text-sm font-medium text-slate-700">Created At:</span>
                             <div className="flex items-center gap-2">
-                                <input type="date" aria-label="From date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={FILTER_INPUT} />
+                                <input type="date" aria-label="From date" value={startDate} onChange={(e) => setStartDate(e.target.value)} 
+                                    className='w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400'/>
                                 <span className="text-sm text-slate-500 shrink-0">to</span>
-                                <input type="date" aria-label="To date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={FILTER_INPUT} />
+                                <input type="date" aria-label="To date" value={endDate} onChange={(e) => setEndDate(e.target.value)} 
+                                    className='w-full h-10 px-3 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400'/>
                             </div>
                         </div>
                     </div>

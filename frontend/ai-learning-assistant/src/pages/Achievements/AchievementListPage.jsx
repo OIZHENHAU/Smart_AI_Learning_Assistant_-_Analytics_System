@@ -366,58 +366,60 @@ const AchievementListPage = () => {
             </div>
 
             { /* Badges Table */ }
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm overflow-x-auto">
-                <table className="w-full text-left">
-                    <thead>
-                        <tr className="text-sm font-bold text-slate-900 border-b border-slate-200">
-                            <th className="pb-3 pr-4">Badges</th>
-                            <th className="pb-3 pr-4">Title</th>
-                            <th className="pb-3 pr-4">Description</th>
-                            <th className="pb-3 pr-4">Requirements</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {allUnlockBadges.length === 0 && (
-                            <tr>
-                                <td colSpan={4} className="py-6 text-sm text-slate-400 text-center">No badges available yet.</td>
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <div className="max-h-[560px] overflow-auto pr-2">
+                    <table className="w-full text-left">
+                        <thead className="sticky top-0 z-10 bg-white">
+                            <tr className="text-sm font-bold text-slate-900">
+                                <th className="pb-3 pr-4 border-b border-slate-200">Badges</th>
+                                <th className="pb-3 pr-4 border-b border-slate-200">Title</th>
+                                <th className="pb-3 pr-4 border-b border-slate-200">Description</th>
+                                <th className="pb-3 pr-6 border-b border-slate-200">Requirements</th>
                             </tr>
-                        )}
-
-                        {allUnlockBadges.map((badge) => {
-                            const target = badge.target_value || 0;
-                            const current = badge.current_value ?? 0;
-                            const percent = (target > 0) ? Math.min(100, Math.round((current / target) * 100)) : 0;
-                            const isLocked = !badge.is_unlocked;
-
-                            return (
-                                <tr key={badge.id} className="border-b border-slate-100 last:border-0">
-                                    <td className="py-4 pr-4">
-                                        <div className="w-14 h-14 rounded-full flex items-center justify-center bg-slate-100 overflow-hidden">
-                                            {isLocked ? (
-                                                <Lock className="w-5 h-5 text-slate-400" strokeWidth={2} />
-                                            ) : badge.image_path ? (
-                                                <img src={badge.image_path} alt={badge.title} className="w-full h-full object-cover"/>
-                                            ) : (
-                                                <Award className="w-6 h-6 text-slate-400" strokeWidth={2} />
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td className="py-4 pr-4 text-sm font-semibold text-slate-900">{badge.title}</td>
-                                    <td className="py-4 pr-4 text-sm text-slate-600">{badge.badge_description}</td>
-                                    <td className="py-4">
-                                        <div className="flex items-center justify-between gap-4 mb-1.5">
-                                            <span className="text-sm text-slate-600">- {badge.requirement_label || badge.badge_description}</span>
-                                            <span className="text-xs font-semibold text-slate-500 shrink-0">{current}/{target}</span>
-                                        </div>
-                                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                            <div className="h-full bg-purple-500 rounded-full" style={{width: `${percent}%`}}></div>
-                                        </div>
-                                    </td>
+                        </thead>
+                        <tbody>
+                            {allUnlockBadges.length === 0 && (
+                                <tr>
+                                    <td colSpan={4} className="py-6 text-sm text-slate-400 text-center">No badges available yet.</td>
                                 </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
+                            )}
+
+                            {allUnlockBadges.map((badge) => {
+                                const target = badge.target_value || 0;
+                                const current = badge.current_value ?? 0;
+                                const percent = (target > 0) ? Math.min(100, Math.round((current / target) * 100)) : 0;
+                                const isLocked = !badge.is_unlocked;
+
+                                return (
+                                    <tr key={badge.id} className="border-b border-slate-100 last:border-0">
+                                        <td className="py-4 pr-4">
+                                            <div className="w-14 h-14 rounded-full flex items-center justify-center bg-slate-100 overflow-hidden">
+                                                {isLocked ? (
+                                                    <Lock className="w-5 h-5 text-slate-400" strokeWidth={2} />
+                                                ) : badge.image_path ? (
+                                                    <img src={badge.image_path} alt={badge.title} className="w-full h-full object-cover"/>
+                                                ) : (
+                                                    <Award className="w-6 h-6 text-slate-400" strokeWidth={2} />
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="py-4 pr-4 text-sm font-semibold text-slate-900">{badge.title}</td>
+                                        <td className="py-4 pr-4 text-sm text-slate-600">{badge.badge_description}</td>
+                                        <td className="py-4 pr-6">
+                                            <div className="flex items-center justify-between gap-4 mb-1.5">
+                                                <span className="text-sm text-slate-600">- {badge.requirement_label || badge.badge_description}</span>
+                                                <span className="text-xs font-semibold text-slate-500 shrink-0">{current}/{target}</span>
+                                            </div>
+                                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                <div className="h-full bg-purple-500 rounded-full" style={{width: `${percent}%`}}></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
         
