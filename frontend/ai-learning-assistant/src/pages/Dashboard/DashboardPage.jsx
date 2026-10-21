@@ -48,10 +48,18 @@ const features = [
 ];
 
 const ACTIVITY = {
-    document_uploaded: { label: 'Uploaded Document', path: (a) => `/documents/${a.item_id}` },
-    flashcards_created: { label: 'Created Flashcards', path: (a) => `/documents/${a.document_id}/flashcards` },
-    quiz_created: { label: 'Created Quiz', path: (a) => `/quizzes/quiz/${a.item_id}` },
-    fill_blank_created: { label: 'Created Fill-In-Blank Questions', path: (a) => `/fill-in-the-blank/${a.item_id}` }
+    document_uploaded: { 
+        label: 'Uploaded Document' 
+    },
+    flashcards_created: { 
+        label: 'Created Flashcards' 
+    },
+    quiz_created: { 
+        label: 'Created Quiz' 
+    },
+    fill_blank_created: { 
+        label: 'Created Fill-In-Blank Questions' 
+    }
 };
 
 
@@ -78,11 +86,9 @@ const DashboardPage = () => {
         );
     }
 
-    //The user's own app-wide level and experience (from quizzes and fill-in questions), not a class's.
     const progress = dashboard?.progress || { achievements: 0, points: 0, currentStreak: 0 };
     const activities = (dashboard?.activities || []).filter((activity) => ACTIVITY[activity.action]);
-    const username = dashboard?.profile?.username || user?.username || 'Learner';
-    const displayName = username;
+    const displayName = dashboard?.profile?.username || user?.username || 'Learner';
 
     return (
         <div className="max-w-6xl mx-auto space-y-6">
@@ -146,9 +152,9 @@ const DashboardPage = () => {
                                             <p className="text-xs text-slate-400 mt-0.5">Created on {moment(activity.created_at).format("MMM D, YYYY")}</p>
                                         </div>
                                     </div>
-                                    <Link to={activity_type.path(activity)} className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-colors shrink-0 ml-4">
+                                    {/* <Link to={activity_type.path(activity)} className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-colors shrink-0 ml-4">
                                         View
-                                    </Link>
+                                    </Link> */}
                                 </div>
                             );
                         })}
