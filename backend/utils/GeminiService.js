@@ -1,25 +1,4 @@
-import dotenv from 'dotenv';
-import { GoogleGenAI } from '@google/genai';
-
-dotenv.config();
-
-if (!process.env.GEMINI_API_KEY) {
-    console.error('GEMINI_API_KEY was not declared in the environment variables.');
-    process.exit(1);
-}
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-const MODEL = "gemini-2.5-flash";
-
-async function generateText(prompt) {
-    const response = await ai.models.generateContent({
-        model: MODEL,
-        contents: prompt
-    });
-    return response.text;
-    //return response.candidates[0].content.parts[0].text;
-}
+import { generateText } from './LLMClient.js';
 
 const LANGUAGE_NAMES = {
     en: 'English',
@@ -28,6 +7,24 @@ const LANGUAGE_NAMES = {
     ta: 'Tamil',
     ar: 'Arabic'
 };
+
+function pickShortParagraphFromDocument(text, count) {
+    text = text.replace(/-- \d+ of \d+ --/g, ' ').replace(/\s+/g, ' ').trim();
+
+    if (text.length <= count * 700) {
+        return text;
+    }
+
+    const paragraphLength = Math.floor(text.length / count);
+    const eachPartOfDocument = [];
+
+    for (let i = 0; i < count; i++) {
+        const startLength = i * paragraphLength;
+        eachPartOfDocument.push(text.substring(startLength, startLength + 700));
+    }
+
+    return eachPartOfDocument.join('\n\n');
+}
 
 /**
  * Translate text to a target language
@@ -65,7 +62,21 @@ ${chunk}`;
  * @returns {Promise<Array<{question: string, answer: string, difficulty: string}>>}
  */
 export const generateFlashcards = async (text, count = 10, language = 'en') => {
-    const langInstruction = language !== 'en' ? `All questions and answers MUST be written in ${LANGUAGE_NAMES[language] || language}.` : '';
+    let inputText = '';
+    let langInstruction = '';
+
+    if (process.env.AI_PROVIDER === 'qwen') {
+        inputText = pickShortParagraphFromDocument(text, count);
+
+    } else {
+        inputText = text.substring(0, 15000);
+
+    }
+
+    if (language !== 'en') {
+        langInstruction = `All questions and answers MUST be written in ${LANGUAGE_NAMES[language] || language}.`;
+    }
+
     const promptQuestion = `Generate exactly ${count} educational flashcards from the following text.
     ${langInstruction}
     Format each flashcards as:
@@ -76,7 +87,7 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
     Seperate each flashcards with "---"
 
     Text:
-    ${text.substring(0, 15000)}`;
+    ${inputText}`;
 
     try {
         const generateText_result = await generateText(promptQuestion);
@@ -93,10 +104,13 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
             for (const line of lines) {
                 if (line.startsWith('Q:')) {
                     question = line.substring(2).trim();
+
                 } else if (line.startsWith('A:')) {
                     answer = line.substring(2).trim();
+
                 } else if (line.startsWith('D:')) {
                     const diff = line.substring(2).trim().toLowerCase();
+
                     if (['easy', 'medium', 'hard'].includes(diff)) {
                         difficulty = diff;
                     }
@@ -124,7 +138,21 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
  * @returns {Promise<Array<{question: string, options: Array, correctAnswer: string, explanation: string, difficulty: string}>>}
  */
 export const generateQuiz = async (text, numQuestions = 10, language = 'en') => {
-    const langInstruction = language !== 'en' ? `All questions, options, and explanations MUST be written in ${LANGUAGE_NAMES[language] || language}.` : '';
+    let inputText = '';
+    let langInstruction = '';
+
+    if (process.env.AI_PROVIDER === 'qwen') {
+        inputText = pickShortParagraphFromDocument(text, numQuestions);
+
+    } else {
+        inputText = text.substring(0, 15000);
+
+    }
+
+    if (language !== 'en') {
+        langInstruction = `All questions and answers MUST be written in ${LANGUAGE_NAMES[language] || language}.`;
+    }
+
     const promptQuestion = `Generate exactly ${numQuestions} multiple choice questions from the following text.
     ${langInstruction}
     Format each queston as:
@@ -142,7 +170,7 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en') => 
     Seperate questions with "---"
 
     Text:
-    ${text.substring(0, 15000)}`;
+    ${inputText}`;
 
     try {
         const generateText_result = await generateText(promptQuestion);
@@ -169,24 +197,33 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en') => 
 
                 if (line_trim.startsWith('Q:')) {
                     question = line_trim.substring(2).trim();
+
                 } else if (line_trim.match(/^Q\d:/)) {
                     options.push(line_trim.substring(3).trim());
+
                 } else if (line_trim.startsWith('C:')) {
                     correctAnswer = line_trim.substring(2).trim();
+
                 } else if (line_trim.startsWith('E:')) {
                     explanation = line_trim.substring(2).trim();
+
                 } else if (line_trim.startsWith('D:')) {
                     const diff = line_trim.substring(2).trim().toLowerCase();
+
                     if (["easy", "medium", "hard"].includes(diff)) {
                         difficulty = diff;
                     }
+
                 } else if (line_trim.startsWith('H:')) {
                     hints = line_trim.substring(2).trim();
+
                 } else if (line_trim.startsWith('T:')) {
                     topic = line_trim.substring(2).trim();
+
                 } else if (line_trim.match(/^\d+\./) || line_trim.match(/^[A-D]\)/)) {
                     const optionText = line_trim.replace(/^\d+\./, '').replace(/^[A-D]\)/, '').trim();
                     options.push(optionText);
+
                 }
             }
 
@@ -196,6 +233,10 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en') => 
                 if (idx >= 0 && idx < options.length) {
                     correctAnswer = options[idx];
                 }
+            }
+
+            if (questions.some(q => q.question === question)) {
+                continue;
             }
 
             if (question && options.length >= 2 && correctAnswer) {
@@ -219,8 +260,27 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en') => 
  * @returns {Promise<Array<{questionText: string, blanks: Array<string>, distractors: Array<string>, explanation: string, difficulty: string, topic: string, hints: string}>>}
  */
 export const generateFillInBlank = async (text, numQuestions = 5, language = 'en') => {
-    const langInstruction = language !== 'en' ? `All question text, words, and explanations MUST be written in ${LANGUAGE_NAMES[language] || language}.` : '';
-    const promptQuestion = `Generate exactly ${numQuestions} fill-in-the-blank paragraph questions from the following text.
+    const isOpenSourceModel = process.env.AI_PROVIDER === 'qwen';
+    let inputText = [text.substring(0, 15000)];
+    let langInstruction = '';
+    let questionsPerRequest = numQuestions;
+
+    if (isOpenSourceModel) {
+        inputText = pickShortParagraphFromDocument(text, numQuestions).split('\n\n');
+        questionsPerRequest = 2;
+
+    }
+
+    if (language !== 'en') {
+        langInstruction = `All questions and answers MUST be written in ${LANGUAGE_NAMES[language] || language}.`;
+    }
+    
+
+    try {
+        const questions = [];
+
+        for (const part of inputText) {
+            const promptQuestion = `Generate exactly ${questionsPerRequest} fill-in-the-blank paragraph questions from the following text.
     Each question should be 2-4 sentences long and contain 2 to 4 blanks.
     ${langInstruction}
     Format each question as:
@@ -237,59 +297,102 @@ export const generateFillInBlank = async (text, numQuestions = 5, language = 'en
     Seperate questions with "---"
 
     Text:
-    ${text.substring(0, 15000)}`;
+    ${part}`;
+            
+            const generateTextResult = await generateText(promptQuestion);
 
-    try {
-        const generateText_result = await generateText(promptQuestion);
+            if (!generateTextResult) {
+                console.error("AI returned empty response for fill-in-the-blank questions generation.");
+                continue;
+            }
 
-        if (!generateText_result) {
-            console.error("AI returned empty response for fill-in-the-blank generation.");
-            return [];
-        }
+            const partOfQuestions = [];
+            const questionBlocks = generateTextResult.split('---').filter(x => x.trim());
+            const difficultyLevels = ['easy', 'medium', 'hard'];
 
-        const questions = [];
-        const questionBlocks = generateText_result.split('---').filter(x => x.trim());
+            for (const block of questionBlocks) {
+                const questionLines = block.trim().split('\n');
+                let questionText = "";
+                let explanation = "";
+                let hints = "";
+                let difficulty = "medium";
+                let topic = null;
+                const blanksByOrder = [];
+                let distractors = [];
 
-        for (const block of questionBlocks) {
-            const lines = block.trim().split('\n');
-            let questionText, explanation, hints = "";
-            let difficulty = "medium";
-            let topic = null;
-            const blanksByOrder = {};
-            let distractors = [];
+                for (const line of questionLines) {
+                    const questionLineTrim = line.trim();
 
-            for (const line of lines) {
-                const line_trim = line.trim();
+                    if (questionLineTrim.startsWith('P:')) {
+                        questionText = questionLineTrim.substring(2).trim();
 
-                if (line_trim.startsWith('P:')) {
-                    questionText = line_trim.substring(2).trim();
-                } else if (line_trim.match(/^B(\d+):/)) {
-                    const match = line_trim.match(/^B(\d+):(.*)$/);
-                    blanksByOrder[parseInt(match[1])] = match[2].trim();
-                } else if (line_trim.startsWith('X:')) {
-                    distractors = line_trim.substring(2).split(',').map(w => w.trim()).filter(Boolean);
-                } else if (line_trim.startsWith('E:')) {
-                    explanation = line_trim.substring(2).trim();
-                } else if (line_trim.startsWith('D:')) {
-                    const diff = line_trim.substring(2).trim().toLowerCase();
-                    if (["easy", "medium", "hard"].includes(diff)) {
-                        difficulty = diff;
+                    } else if (questionLineTrim.match(/^B(\d+):/)) {
+                        const match = questionLineTrim.match(/^B(\d+):(.*)$/);
+                        blanksByOrder[parseInt(match[1])] = match[2].trim();
+
+                    } else if (questionLineTrim.startsWith('X:')) {
+                        distractors = questionLineTrim.substring(2).split(',').map(x => x.trim()).filter(Boolean);
+
+                    } else if (questionLineTrim.startsWith('E:')) {
+                        explanation = questionLineTrim.substring(2).trim();
+
+                    } else if (questionLineTrim.startsWith('D:')) {
+                        const diff = questionLineTrim.substring(2).trim().toLowerCase();
+                        if (difficultyLevels.includes(diff)) {
+                            difficulty = diff; 
+                        }
+
+                    } else if (questionLineTrim.startsWith('H:')) {
+                        hints = questionLineTrim.substring(2).trim();
+
+                    } else if (questionLineTrim.startsWith('T:')) {
+                        topic = questionLineTrim.substring(2).trim();
+
                     }
-                } else if (line_trim.startsWith('H:')) {
-                    hints = line_trim.substring(2).trim();
-                } else if (line_trim.startsWith('T:')) {
-                    topic = line_trim.substring(2).trim();
+                }
+
+                //Order the blanks spcace by their index so that the blanks[i] lines up with their index in the text
+                const blanks = Object.keys(blanksByOrder).sort((a, b) => a - b).map(key => blanksByOrder[key]);
+
+                if (questionText && blanks.length >= 1) {
+                    partOfQuestions.push({ questionText, blanks, distractors, explanation, difficulty, topic, hints });
                 }
             }
 
-            //Order the blanks by their {{n}} index so blanks[i] lines up with {{i+1}} in the text
-            const blanks = Object.keys(blanksByOrder)
-                .sort((a, b) => parseInt(a) - parseInt(b))
-                .map(order => blanksByOrder[order]);
-
-            if (questionText && blanks.length >= 1) {
-                questions.push({ questionText, blanks, distractors, explanation, difficulty, topic, hints });
+            if (!isOpenSourceModel) {
+                questions.push(...partOfQuestions);
+                continue;
             }
+
+            const sentences = partOfQuestions.filter(sentence => sentence.questionText.includes('{{1}}')).slice(0, 2);
+
+            if (sentences.length === 0) {
+                continue;
+            }
+
+            let combinedText = '';
+            const combinedBlanks = [];
+            const combinedDistractors = [];
+            const combinedExplanations = [];
+
+
+            for (let i = 0; i < sentences.length; i++) {
+                combinedText += sentences[i].questionText.replace('{{1}}', `{{${i + 1}}}`) + ' ';
+                combinedBlanks.push(sentences[i].blanks[0]);
+                combinedDistractors.push(...sentences[i].distractors);
+                combinedExplanations.push(sentences[i].explanation);
+
+            }
+
+            questions.push({
+                questionText: combinedText.trim(),
+                blanks: combinedBlanks,
+                distractors: [...new Set(combinedDistractors)].filter(d => !combinedBlanks.includes(d)).slice(0, 5),
+                explanation: combinedExplanations.join(' '),
+                difficulty: sentences[0].difficulty,
+                topic: null,
+                hints: sentences[0].hints
+            });
         }
 
         return questions;

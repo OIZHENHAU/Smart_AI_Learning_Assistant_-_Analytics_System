@@ -372,7 +372,7 @@ export const getSetResult = async (req, res, next) => {
                 wordBank: question.wordBank,
                 isCorrect: blankResults.every(b => b.isCorrect),
                 explanation: question.explanation,
-                topic: question.topic
+                //topic: question.topic
             };
         });
 

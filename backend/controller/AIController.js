@@ -160,6 +160,12 @@ export const generateFillInBlank = async (req, res, next) => {
         //Generate fill-in-the-blank questions using Gemini AI
         const questions = await geminiService.generateFillInBlank(document.extracted_text, parseInt(numOfQuestions), document.language || 'en');
 
+        for (const question of questions) {
+            if (!question.topic) {
+                question.topic = document.topic || document.title;
+            }
+        }
+
         if (!questions || !Array.isArray(questions) || questions.length === 0) {
             console.error("Fill-in-the-blank generation failed: AI returned 0 questions.");
             return res.status(500).json({

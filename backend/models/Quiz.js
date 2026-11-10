@@ -3,17 +3,6 @@ import db from '../config/MySQL.js';
 const Quiz = {
     async createQuiz({userId, documentId, title, questions}) {
         //Insert Quiz
-        let totalXPGain = 0;
-
-        for (const q of questions) {
-            const currentQuestionDifficulty = q.difficulty || 'medium';
-            const difficultyInfo = gainXPBasedOnDifficulty[currentQuestionDifficulty];
-
-            if (difficultyInfo) {
-                totalXPGain += difficultyInfo.level_point;
-            }
-        }
-
         const TIME_PER_QUESTION_SECONDS = 60;
         let duration_seconds = questions.length * TIME_PER_QUESTION_SECONDS;
 
