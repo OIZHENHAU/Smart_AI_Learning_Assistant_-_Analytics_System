@@ -206,15 +206,14 @@ const RegisterPage = () => {
                         </div>
                     </div>
                     <p className="text-sm text-slate-600">
-                        Your account has been created, but <span className="font-semibold text-slate-800">{role}</span> accounts
-                        need to be approved by an admin before you can log in. You'll be able to sign in once your
-                        account has been approved.
+                        Your account has been created. You'll be able to sign in once your
+                        account has been approved by admin.
                     </p>
                     <button
                         onClick={() => navigate('/login')}
                         className="w-full h-11 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-xl transition-colors duration-200"
                     >
-                        Got it
+                        Okay
                     </button>
                 </div>
             </Modal>
