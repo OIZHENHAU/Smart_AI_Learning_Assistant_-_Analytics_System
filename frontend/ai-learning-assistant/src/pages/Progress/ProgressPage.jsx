@@ -344,7 +344,7 @@ const ProgressPage = () => {
                                                                 </span>
                                                                 <button
                                                                     onClick={() => navigate(`/quizzes/${quiz.id}/results`)}
-                                                                    className="text-sm font-semibold text-purple-600 hover:text-purple-800 transition-colors"
+                                                                    className="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-lg transition-colors"
                                                                 >
                                                                     View
                                                                 </button>
