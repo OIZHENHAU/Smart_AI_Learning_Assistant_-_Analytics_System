@@ -181,7 +181,6 @@ const User = {
                 `DELETE FROM quizzes WHERE user_id = ?`, [userId]
             );
 
-            //Flashcard-related data
             await connection.execute(
                 `DELETE fi FROM flashcard_items fi
                  JOIN flashcards f ON fi.flashcard_id = f.id

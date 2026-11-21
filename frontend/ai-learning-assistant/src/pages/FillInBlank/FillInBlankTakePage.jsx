@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, CheckCircle2, Shield, Lightbulb, Lock, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import PageHeader from '../../components/common/PageHeader';
 import Spinner from '../../components/common/Spinner';
 import toast from 'react-hot-toast';
@@ -244,9 +244,6 @@ const FillInBlankTakePage = () => {
         }
     };
 
-    const handleScoreShield = () => handleUseFeature('shield');
-    const handleHint = () => handleUseFeature('hint');
-
     return (
         <div className="max-w-4xl mx-auto">
             <PageHeader title={set.title || 'Fill in the Blanks'} />
@@ -353,41 +350,8 @@ const FillInBlankTakePage = () => {
                     Previous
                 </Button>
 
-                {/* Feature Buttons */}
-                <div className="flex items-center gap-3">
-                    <button
-                        type="button"
-                        onClick={handleScoreShield}
-                        disabled={currentQuestion.has_protected}
-                        title={currentQuestion.has_protected ? "Shield has already used for this question." : "Score Shield"}
-                        className={`w-11 h-11 rounded-full text-white shadow-lg flex items-center justify-center transition-all duration-200 ${
-                            currentQuestion.has_protected
-                                ? 'bg-slate-300 shadow-none cursor-not-allowed'
-                                : 'bg-linear-to-r from-purple-400 to-purple-500 shadow-purple-500/25 hover:from-purple-500 hover:to-purple-600 hover:shadow-xl hover:shadow-purple-500/30 active:scale-[0.98]'
-                        }`}
-                    >
-                        {currentQuestion.has_protected ? <Lock className="w-5 h-5" /> : <Shield className="w-5 h-5" />}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleHint}
-                        disabled={currentQuestion.has_hint}
-                        title={currentQuestion.has_hint ? "Hint already used for this question" : "Hint"}
-                        className={`w-11 h-11 rounded-full text-white shadow-lg flex items-center justify-center transition-all duration-200 ${
-                            currentQuestion.has_hint
-                                ? 'bg-slate-300 shadow-none cursor-not-allowed'
-                                : questionHints[currentQuestion.id]
-                                    ? 'bg-linear-to-r from-purple-600 to-purple-700 shadow-purple-500/40 active:scale-[0.98]'
-                                    : 'bg-linear-to-r from-purple-400 to-purple-500 shadow-purple-500/25 hover:from-purple-500 hover:to-purple-600 hover:shadow-xl hover:shadow-purple-500/30 active:scale-[0.98]'
-                        }`}
-                    >
-                        {currentQuestion.has_hint ? (
-                            <Lock className="w-5 h-5" />
-                        ) : (
-                            <Lightbulb className="w-5 h-5" />
-                        )}
-                    </button>
-                </div>
+                {/* Feature Buttons removed */}
+                <div />
 
                 {currentQuestionIndex < set.questions.length - 1 ? (
                     <Button onClick={handleNextQuestion}>

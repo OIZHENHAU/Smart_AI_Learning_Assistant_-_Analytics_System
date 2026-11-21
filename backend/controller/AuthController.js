@@ -316,8 +316,6 @@ export const updateProfile = async(req, res, nxt) => {
             });
         }
 
-        //Role is intentionally left untouched here - this endpoint is for the user's own
-        //profile details, not self-promotion. Role changes should go through a separate admin-only flow.
         await User.updateUserProfile(userId, {
             username: username || currentUser.username,
             email: email || currentUser.email,
