@@ -4,7 +4,7 @@ import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid,
     Tooltip, ResponsiveContainer, PieChart, Pie, Cell
 } from "recharts";
-import { Eye, ChevronDown, Activity, HelpCircle } from "lucide-react";
+import { Eye, ChevronDown, Activity, HelpCircle, BookMarked, Target, LibraryBig } from "lucide-react";
 import progressService from "../../services/ProgressService";
 import Spinner from "../../components/common/Spinner";
 import Pagination from "../../components/common/Pagination";
@@ -250,9 +250,14 @@ const ProgressPage = () => {
                                     aria-expanded={isOpen}
                                     className="w-full flex items-center justify-between text-left bg-white border border-slate-200 rounded-2xl px-6 py-5 shadow-sm hover:border-purple-300 transition-colors"
                                 >
-                                    <div>
-                                        <p className="text-base font-semibold text-slate-800">{doc.topic}</p>
-                                        <p className="text-sm text-slate-500 mt-1">{moment(doc.upload_date).format("DD MMM YYYY")}</p>
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-11 h-11 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
+                                            <BookMarked className="w-5 h-5 text-purple-600" strokeWidth={2} />
+                                        </div>
+                                        <div>
+                                            <p className="text-base font-semibold text-slate-800">{doc.topic}</p>
+                                            <p className="text-sm text-slate-500 mt-1">{moment(doc.upload_date).format("DD MMM YYYY")}</p>
+                                        </div>
                                     </div>
                                     <ChevronDown className={`w-5 h-5 text-slate-500 transition-transform ${ isOpen ? "rotate-180" : "" }`}/>
                                 </button>
@@ -274,10 +279,18 @@ const ProgressPage = () => {
                                     ) : (
                                     <>
                                         {/* Sub-topics */}
+                                        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                                            <div className="flex items-center gap-2 mb-4">
+                                                <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+                                                    <LibraryBig className="w-4 h-4 text-purple-600" />
+                                                </div>
+                                                <h2 className="text-base font-bold text-slate-800">Sub-Topic Mastery</h2>
+                                            </div>
+
                                         {detail.sub_topics.length === 0 ? (
-                                            <p className="text-sm text-slate-400 text-center py-4">No sub-topic yet. Complete the quiz to get the sub-topics.</p>
+                                            <p className="text-sm text-slate-400 text-center py-4">No sub-topic yet. Please complete the quiz to get the sub-topics.</p>
                                         ) : (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 px-4">
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
                                                 {detail.sub_topics.map((topic) => {
                                                     const style = getOverallPercentageColour(topic.overall_percentage);
                                                     return (
@@ -303,6 +316,7 @@ const ProgressPage = () => {
                                                 })}
                                             </div>
                                         )}
+                                        </div>
 
                                         {/* Quiz History for this document */}
                                         <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
