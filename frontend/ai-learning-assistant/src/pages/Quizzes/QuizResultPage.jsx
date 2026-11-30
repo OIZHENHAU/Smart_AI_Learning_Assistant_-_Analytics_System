@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import quizService from "../../services/QuizService";
 import Spinner from "../../components/common/Spinner";
 import toast from 'react-hot-toast';
-import { CheckCircle2, XCircle, Trophy, BookOpen } from 'lucide-react';
+import { CheckCircle2, XCircle, Trophy, LibraryBig } from 'lucide-react';
 
 
 const QuizResultPage = () => {
@@ -121,20 +121,22 @@ const QuizResultPage = () => {
             {topicBreakdown.length > 0 && (
                 <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                     <div className="flex items-center gap-2 mb-4">
-                        <BookOpen className="w-5 h-5 text-purple-600" />
-                        <h2 className="text-base font-semibold text-slate-800">Topic Breakdown</h2>
+                        <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+                            <LibraryBig className="w-4 h-4 text-purple-600" />
+                        </div>
+                        <h2 className="text-base font-bold text-slate-800">Topic Breakdown</h2>
                     </div>
-                    <div className="space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
                         {topicBreakdown.map(({ topic, correct, total, pct }) => {
                             const color = pct >= 70 ? { bar: "#7c3aed", bg: "bg-purple-100", text: "text-purple-700", label: "Mastered" }
-                                : pct >= 50 ? { bar: "#f59e0b", bg: "bg-yellow-100", text: "text-yellow-700", label: "Developing" }
-                                : { bar: "#ef4444", bg: "bg-red-100", text: "text-red-600", label: "Needs Work" };
+                                : pct >= 50 ? { bar: "#f59e0b", bg: "bg-yellow-100", text: "text-yellow-700", label: "In Progress" }
+                                : { bar: "#ef4444", bg: "bg-red-100", text: "text-red-600", label: "Not Good" };
                             return (
                                 <div key={topic}>
                                     <div className="flex items-center justify-between mb-1">
-                                        <span className="text-sm font-medium text-slate-700">{topic}</span>
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xs text-slate-400">{correct}/{total} correct</span>
+                                        <span className="text-sm font-medium text-slate-700 truncate max-w-[60%]">{topic}</span>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <span className="text-xs text-slate-400">{correct}/{total}</span>
                                             <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${color.bg} ${color.text}`}>
                                                 {color.label}
                                             </span>
