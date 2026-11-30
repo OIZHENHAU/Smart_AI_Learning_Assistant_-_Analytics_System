@@ -333,9 +333,9 @@ const FillInBlankTakePage = () => {
 
             {/* Hint */}
             {questionHints[currentQuestion.id] && (
-                <div className="flex items-start gap-2 px-5 py-4 mb-6 bg-purple-300/70 border border-purple-300 rounded-xl text-sm text-purple-950">
-                    <span className="font-semibold shrink-0">Hint:</span>
-                    <span>{questionHints[currentQuestion.id] || "No hint available for this question."}</span>
+                <div className="mb-6 px-4 py-3 bg-purple-50 border border-purple-200 rounded-xl">
+                    <p className="text-xs font-semibold text-purple-700 mb-1">Hint</p>
+                    <p className="text-sm text-purple-800">{questionHints[currentQuestion.id]}</p>
                 </div>
             )}
 
