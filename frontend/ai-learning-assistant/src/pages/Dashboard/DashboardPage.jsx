@@ -48,16 +48,20 @@ const features = [
 
 const ACTIVITY = {
     document_uploaded: { 
-        label: 'Uploaded Document' 
+        label: 'Uploaded Document',
+        path: '/documents'
     },
     flashcards_created: { 
-        label: 'Created Flashcards' 
+        label: 'Created Flashcards',
+        path: '/flashcards'
     },
     quiz_created: { 
-        label: 'Created Quiz' 
+        label: 'Created Quiz',
+        path: '/quizzes'
     },
     fill_in_blank_created: { 
-        label: 'Created Fill-In-Blank Questions' 
+        label: 'Created Fill-In-Blank Questions',
+        path: '/fill-in-the-blank'
     }
 };
 
@@ -184,9 +188,9 @@ const DashboardPage = () => {
                                             <p className="text-xs text-slate-400 mt-0.5">Created on {moment(activity.created_at).format("MMM D, YYYY")}</p>
                                         </div>
                                     </div>
-                                    {/* <Link to={activity_type.path(activity)} className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-colors shrink-0 ml-4">
+                                    <Link to={activity_type.path} className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-colors shrink-0 ml-4">
                                         View
-                                    </Link> */}
+                                    </Link>
                                 </div>
                             );
                         })}
