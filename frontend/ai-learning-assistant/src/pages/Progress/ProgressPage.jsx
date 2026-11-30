@@ -244,11 +244,11 @@ const ProgressPage = () => {
                         const detail = subTopicAndHistoryDetails[doc.topic];
 
                         return (
-                            <div key={doc.topic} className="space-y-3">
+                            <div key={doc.topic} className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden hover:border-purple-300 transition-colors">
                                 <button
                                     onClick={() => handleToggleDownButton(doc.topic)}
                                     aria-expanded={isOpen}
-                                    className="w-full flex items-center justify-between text-left bg-white border border-slate-200 rounded-2xl px-6 py-5 shadow-sm hover:border-purple-300 transition-colors"
+                                    className="w-full flex items-center justify-between text-left px-6 py-5"
                                 >
                                     <div className="flex items-center gap-4">
                                         <div className="w-11 h-11 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
@@ -262,13 +262,15 @@ const ProgressPage = () => {
                                     <ChevronDown className={`w-5 h-5 text-slate-500 transition-transform ${ isOpen ? "rotate-180" : "" }`}/>
                                 </button>
 
-                                {isOpen && !detail && (
+                                {isOpen && (
+                                <div className="border-t border-slate-100 px-6 py-5 space-y-6">
+                                {!detail && (
                                     <div className="flex items-center justify-center py-6">
                                         <Spinner />
                                     </div>
                                 )}
 
-                                {isOpen && detail && (
+                                {detail && (
                                     (detail.sub_topics.length === 0 && detail.quizzes.length === 0) ? (
                                         <div className="flex items-center justify-center gap-4 py-6">
                                             <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
@@ -279,12 +281,12 @@ const ProgressPage = () => {
                                     ) : (
                                     <>
                                         {/* Sub-topics */}
-                                        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                                        <div>
                                             <div className="flex items-center gap-2 mb-4">
                                                 <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
                                                     <LibraryBig className="w-4 h-4 text-purple-600" />
                                                 </div>
-                                                <h2 className="text-base font-bold text-slate-800">Sub-Topic Mastery</h2>
+                                                <h2 className="text-base font-bold text-slate-800">Topic Breakdown</h2>
                                             </div>
 
                                         {detail.sub_topics.length === 0 ? (
@@ -319,7 +321,7 @@ const ProgressPage = () => {
                                         </div>
 
                                         {/* Quiz History for this document */}
-                                        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                                        <div className="pt-8 border-t border-slate-200">
                                             <div className="flex items-center gap-2 mb-4">
                                                 <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
                                                     <Eye className="w-4 h-4 text-purple-600" />
@@ -356,6 +358,8 @@ const ProgressPage = () => {
                                         </div>
                                     </>
                                     )
+                                )}
+                                </div>
                                 )}
                             </div>
                         );
