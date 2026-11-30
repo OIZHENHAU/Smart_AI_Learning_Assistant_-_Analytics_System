@@ -5,7 +5,7 @@ import mainDashboardService from '../../services/DashboardService';
 import UserAvatar from '../../components/common/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import { Upload, Languages, Calendar, Bell, TrendingUp, Clock, Award } from 'lucide-react';
+import { Upload, Languages, Calendar, Bell, TrendingUp, Clock, Award, BookOpen, FileText, Star, Trophy } from 'lucide-react';
 import moment from 'moment';
 
 const features = [
@@ -57,7 +57,7 @@ const ACTIVITY = {
     quiz_created: { 
         label: 'Created Quiz' 
     },
-    fill_blank_created: { 
+    fill_in_blank_created: { 
         label: 'Created Fill-In-Blank Questions' 
     }
 };
@@ -86,34 +86,72 @@ const DashboardPage = () => {
         );
     }
 
-    const progress = dashboard?.progress || { achievements: 0, points: 0, currentStreak: 0 };
+    const progress = dashboard?.progress || { achievements: 0, points: 0, currentStreak: 0, totalDocuments: 0, totalQuizzes: 0 };
     const activities = (dashboard?.activities || []).filter((activity) => ACTIVITY[activity.action]);
     const displayName = dashboard?.profile?.username || user?.username || 'Learner';
+    const profileImage = dashboard?.profile?.profile_image ?? user?.profileImage;
+
+    const stats = [
+        {
+            label: 'Uploaded Document',
+            value: progress.totalDocuments,
+            icon: BookOpen,
+            iconBg: 'bg-blue-100',
+            iconColor: 'text-blue-500',
+        },
+        {
+            label: 'Quiz Taken',
+            value: progress.totalQuizzes,
+            icon: FileText,
+            iconBg: 'bg-green-100',
+            iconColor: 'text-green-500',
+        },
+        {
+            label: 'Total Points',
+            value: progress.points,
+            icon: Star,
+            iconBg: 'bg-purple-100',
+            iconColor: 'text-purple-500',
+        },
+        {
+            label: 'Achievements',
+            value: progress.achievements,
+            icon: Trophy,
+            iconBg: 'bg-orange-100',
+            iconColor: 'text-orange-500',
+        },
+    ];
 
     return (
         <div className="max-w-6xl mx-auto space-y-6">
-            {/* Welcome card */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center gap-8">
-                <UserAvatar image={dashboard?.profile?.profile_image ?? user?.profileImage} className="w-36 h-36" iconClassName="w-20 h-20"/>
+            {/* Welcome Header */}
+            <div className="flex items-center gap-4">
+                {profileImage ? (
+                    <UserAvatar image={profileImage} className="w-16 h-16 border-4 border-white shadow-md" />
+                ) : (
+                    <div className="w-16 h-16 rounded-full bg-purple-200 flex items-center justify-center text-purple-700 text-2xl font-bold border-4 border-white shadow-md shrink-0">
+                        {displayName.charAt(0).toUpperCase()}
+                    </div>
+                )}
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-bold text-slate-900 break-words">Welcome Back, {displayName}!</h1>
-                    <p className="text-sm text-slate-700 mt-1">
-                    </p>
-                    <div className="flex flex-wrap gap-3 mt-3">
-                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
-                            <p className="text-xs tracking-wide text-slate-500 uppercase">Achievement</p>
-                            <p className="text-2xl text-slate-900 mt-1">{progress.achievements}</p>
+                    <h1 className="text-2xl font-bold text-slate-900 break-words">Welcome back, {displayName}!</h1>
+                    <p className="text-sm text-slate-500">Continue to your learning journey!</p>
+                </div>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {stats.map((stat) => (
+                    <div key={stat.label} className="bg-white border border-slate-200 rounded-2xl flex items-center gap-4 shadow-xl shadow-slate-200/50 p-6 hover:shadow-2xl hover:shadow-slate-300/50 transition-all duration-200 hover:translate-y-1">
+                        <div className={`w-12 h-12 rounded-xl ${stat.iconBg} flex items-center justify-center shrink-0`}>
+                            <stat.icon className={`w-6 h-6 ${stat.iconColor}`} strokeWidth={2} />
                         </div>
-                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
-                            <p className="text-xs tracking-wide text-slate-500 uppercase">Points</p>
-                            <p className="text-2xl text-slate-900 mt-1">{progress.points}</p>
-                        </div>
-                        <div className="border border-slate-200 rounded-lg px-4 py-3 min-w-32">
-                            <p className="text-xs tracking-wide text-slate-500 uppercase">Streak</p>
-                            <p className="text-2xl text-slate-900 mt-1">{progress.currentStreak}</p>
+                        <div>
+                            <div className="text-2xl font-bold text-slate-900">{stat.value}</div>
+                            <div className="text-xs text-slate-500 leading-tight">{stat.label}</div>
                         </div>
                     </div>
-                </div>
+                ))}
             </div>
 
             {/* Features */}

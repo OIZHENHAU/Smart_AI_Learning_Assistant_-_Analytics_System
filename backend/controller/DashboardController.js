@@ -14,7 +14,13 @@ export const getMainDashboard = async (req, res, next) => {
                 COALESCE(a.current_steak, 0) AS current_steak,
                     (SELECT COUNT(*) FROM badges b 
                         WHERE b.user_id = u.id AND b.is_unlocked = TRUE
-                    ) AS achievements
+                    ) AS achievements,
+                    (SELECT COUNT(*) FROM documents d 
+                        WHERE d.user_id = u.id
+                    ) AS total_documents,
+                    (SELECT COUNT(*) FROM quizzes q 
+                        WHERE q.user_id = u.id AND q.completed_at IS NOT NULL
+                    ) AS total_quizzes
              FROM users u LEFT JOIN achievements a ON a.user_id = u.id
              WHERE u.id = ?`, 
              [userId]
@@ -23,7 +29,9 @@ export const getMainDashboard = async (req, res, next) => {
         const user_progress = {
             points: Number(userAchievementInfo.total_points),
             achievements: userAchievementInfo.achievements,
-            currentStreak: Number(userAchievementInfo.current_steak)
+            currentStreak: Number(userAchievementInfo.current_steak),
+            totalDocuments: userAchievementInfo.total_documents,
+            totalQuizzes: userAchievementInfo.total_quizzes
         };
 
         const activitySource =
