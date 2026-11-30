@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Spinner from '../../components/common/Spinner';
 import mainDashboardService from '../../services/DashboardService';
-import UserAvatar from '../../components/common/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import { Upload, Languages, Calendar, Bell, TrendingUp, Clock, Award, BookOpen, FileText, Star, Trophy } from 'lucide-react';
@@ -89,7 +88,6 @@ const DashboardPage = () => {
     const progress = dashboard?.progress || { achievements: 0, points: 0, currentStreak: 0, totalDocuments: 0, totalQuizzes: 0 };
     const activities = (dashboard?.activities || []).filter((activity) => ACTIVITY[activity.action]);
     const displayName = dashboard?.profile?.username || user?.username || 'Learner';
-    const profileImage = dashboard?.profile?.profile_image ?? user?.profileImage;
 
     const stats = [
         {
@@ -126,13 +124,9 @@ const DashboardPage = () => {
         <div className="max-w-6xl mx-auto space-y-6">
             {/* Welcome Header */}
             <div className="flex items-center gap-4">
-                {profileImage ? (
-                    <UserAvatar image={profileImage} className="w-16 h-16 border-4 border-white shadow-md" />
-                ) : (
-                    <div className="w-16 h-16 rounded-full bg-purple-200 flex items-center justify-center text-purple-700 text-2xl font-bold border-4 border-white shadow-md shrink-0">
-                        {displayName.charAt(0).toUpperCase()}
-                    </div>
-                )}
+                <div className="w-16 h-16 rounded-full bg-purple-200 flex items-center justify-center text-purple-700 text-2xl font-bold border-4 border-white shadow-md shrink-0">
+                    {displayName.charAt(0).toUpperCase()}
+                </div>
                 <div className="min-w-0">
                     <h1 className="text-2xl font-bold text-slate-900 break-words">Welcome back, {displayName}!</h1>
                     <p className="text-sm text-slate-500">Continue to your learning journey!</p>

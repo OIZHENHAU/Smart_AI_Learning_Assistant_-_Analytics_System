@@ -6,7 +6,6 @@ export const API_PATHS = {
         LOGIN: "/api/auth/login",
         GET_PROFILE: "/api/auth/profile",
         UPDATE_PROFILE: "/api/auth/profile",
-        PROFILE_IMAGE: "/api/auth/profile/image",
         CHANGE_PASSWORD: "/api/auth/change-password",
         DELETE_ACCOUNT: "/api/auth/delete-account",
         ADMIN_GET_USERS: "/api/auth/admin/users",

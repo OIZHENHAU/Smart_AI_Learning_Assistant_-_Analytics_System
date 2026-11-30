@@ -9,7 +9,7 @@ export const getMainDashboard = async (req, res, next) => {
         const userId = req.user.id;
 
         const [[userAchievementInfo]] = await db.execute(
-            `SELECT u.username, u.profile_image, 
+            `SELECT u.username,
                 COALESCE(a.total_Points, 0) AS total_points,
                 COALESCE(a.current_steak, 0) AS current_steak,
                     (SELECT COUNT(*) FROM badges b 
@@ -73,8 +73,7 @@ export const getMainDashboard = async (req, res, next) => {
             success: true,
             data: {
                 profile: { 
-                    username: userAchievementInfo.username, 
-                    profile_image: userAchievementInfo.profile_image 
+                    username: userAchievementInfo.username
                 },
                 progress: user_progress,
                 activities: user_activities

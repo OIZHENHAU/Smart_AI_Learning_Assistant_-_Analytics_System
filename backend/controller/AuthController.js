@@ -2,7 +2,6 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import crypto from "crypto";
 import { sendResetPasswordEmail } from "../utils/EmailService.js";
-import { removeProfileImageFile } from "../config/profileImageUpload.js";
 
 const ALLOWED_ROLES = ['student', 'lecturer', 'parents', 'admin'];
 
@@ -126,7 +125,6 @@ export const login = async(req, res, nxt) => {
                     username: validUser.username,
                     email: validUser.email,
                     phoneNumber: validUser.phone_number,
-                    profileImage: validUser.profile_image,
                     role: validUser.role
                 }
             },
@@ -212,9 +210,7 @@ export const adminDeleteUser = async (req, res, next) => {
             });
         }
 
-        const target = await User.findAcountById(id);
         const deleted = await User.deleteUserAccount(id);
-        if (deleted) await removeProfileImageFile(target?.profile_image);
 
         if (!deleted) {
             return res.status(404).json({
@@ -248,7 +244,6 @@ export const viewProfile = async(req, res, nxt) => {
                 username: currentUser.username,
                 email: currentUser.email,
                 phoneNumber: currentUser.phone_number,
-                profileImage: currentUser.profile_image,
                 role: currentUser.role,
                 createdAt: currentUser.created_at,
                 updatedAt: currentUser.updated_at
@@ -258,46 +253,6 @@ export const viewProfile = async(req, res, nxt) => {
     } catch (error) {
          console.error("Fail to get user profile: " + error);
          nxt(error);
-    }
-};
-
-//Upload or replace the caller's own profile picture: POST /api/auth/profile/image
-export const uploadProfileImage = async (req, res, nxt) => {
-    try {
-        if (!req.file) {
-            return res.status(400).json({ success: false, error: "Please choose a picture.", statusCode: 400 });
-        }
-
-        const currentUser = await User.findAcountById(req.user.id);
-        await User.setProfileImage(req.user.id, req.file.filename);
-        await removeProfileImageFile(currentUser.profile_image);
-
-        return res.status(200).json({
-            success: true,
-            data: { profileImage: req.file.filename },
-            message: "Profile picture updated successfully.",
-            statusCode: 200
-        });
-
-    } catch (error) {
-        await removeProfileImageFile(req.file?.filename);
-        console.error("Fail to upload the profile picture due to: " + error);
-        nxt(error);
-    }
-};
-
-//Remove the caller's own profile picture: DELETE /api/auth/profile/image
-export const removeProfileImage = async (req, res, nxt) => {
-    try {
-        const currentUser = await User.findAcountById(req.user.id);
-        await User.setProfileImage(req.user.id, null);
-        await removeProfileImageFile(currentUser.profile_image);
-
-        return res.status(200).json({ success: true, message: "Profile picture removed.", statusCode: 200 });
-
-    } catch (error) {
-        console.error("Fail to remove the profile picture due to: " + error);
-        nxt(error);
     }
 };
 
@@ -421,7 +376,6 @@ export const deleteAccount = async(req, res, nxt) => {
         }
 
         await User.deleteUserAccount(userId);
-        await removeProfileImageFile(currentUser.profile_image);
 
         return res.status(200).json({
             success: true,

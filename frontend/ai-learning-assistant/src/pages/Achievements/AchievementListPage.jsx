@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import toast from 'react-hot-toast';
 import Spinner from "../../components/common/Spinner";
-import UserAvatar from "../../components/common/UserAvatar";
 import achievementService from "../../services/AchievementService";
 import { useAuth } from "../../context/AuthContext";
 import { Award, Flame, Lock, Shield, Bot, Gift, Star, CheckSquare, Calendar, NotepadText,

@@ -8,7 +8,15 @@ import { AuthProvider } from './context/AuthContext.jsx'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>
-      <Toaster position="top-right" toastOptions={{ duration: 3000 }}/>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          success: {
+            iconTheme: { primary: '#9333ea', secondary: '#ffffff' }
+          }
+        }}
+      />
       <App />
     </AuthProvider>
   </StrictMode>,

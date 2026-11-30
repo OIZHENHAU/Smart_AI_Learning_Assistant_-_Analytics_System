@@ -12,12 +12,9 @@ import {
     approveUserAccount,
     deactivateUserAccount,
     adminDeleteUser,
-    uploadProfileImage,
-    removeProfileImage,
     forgotPassword,
     resetPassword
 } from "../controller/AuthController.js";
-import { handleProfileImageUpload } from '../config/profileImageUpload.js';
 
 const router = express.Router();
 
@@ -38,8 +35,6 @@ router.post("/login", loginValidationCheck, login);
 
 router.get('/profile', protect, viewProfile);
 router.put('/profile', protect, updateProfile);
-router.post('/profile/image', protect, handleProfileImageUpload, uploadProfileImage);
-router.delete('/profile/image', protect, removeProfileImage);
 router.post('/change-password', protect, changePassword);
 router.delete('/delete-account', protect, deleteAccount);
 
