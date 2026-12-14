@@ -48,6 +48,17 @@ const submitQuiz = async (quizId, answers) => {
     }
 };
 
+const retryQuiz = async (quizId) => {
+    try {
+        const response = await axiosInstance.post(API_PATHS.QUIZZES.RETRY_QUIZ(quizId), {}, { timeout: 180000 });
+        return response.data;
+
+    } catch (error) {
+        console.error("Fail to retry the quiz at the frontend due to: " + error);
+        throw error;
+    }
+};
+
 const getQuizResults = async (quizId) => {
     try {
         const response = await axiosInstance.get(API_PATHS.QUIZZES.GET_QUIZ_RESULT(quizId));
@@ -120,6 +131,7 @@ const quizService = {
     getAllQuizzes,
     getQuizById,
     submitQuiz,
+    retryQuiz,
     getQuizResults,
     deleteQuiz,
     getQuizHintByQuestionId,

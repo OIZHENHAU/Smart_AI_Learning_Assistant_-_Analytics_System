@@ -9,8 +9,7 @@ import Modal from '../../components/common/Modal';
 import achievementService from "../../services/AchievementService";
 import fillInBlankService from "../../services/FillInBlankService";
 
-// Splits "...driven by {{1}} for changes..." into
-// [{ type: 'text', value: '...driven by ' }, { type: 'blank', order: 1 }, { type: 'text', value: ' for changes...' }]
+
 const parseQuestionText = (text) => {
     const parts = [];
     const regex = /\{\{(\d+)\}\}/g;

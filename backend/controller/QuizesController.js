@@ -2,6 +2,8 @@ import Quiz from '../models/Quiz.js';
 import Achievement from '../models/Achievement.js';
 import Badge from '../models/Badge.js';
 import User from '../models/User.js';
+import Document from '../models/Document.js';
+import { generateQuiz } from '../utils/GeminiService.js';
 
 //Get all quiz from the document GET /api/quizzes/:documentId
 export const getQuizzesByDocument = async (req, res, next) => {
@@ -324,6 +326,98 @@ export const submitQuiz = async (req, res, next) => {
 
     } catch (error) {
         console.error("Fail to submit the quiz answer due to: " + error);
+        next(error);
+    }
+};
+
+//Retry the quiz with new questions POST /api/quizzes/:quizId/retry
+export const retryQuiz = async (req, res, next) => {
+    try {
+        const { quizId } = req.params;
+        const userId = req.user.id;
+        const quiz = await Quiz.getQuizResults({ quizId, userId });
+
+        if (!quiz) {
+            return res.status(404).json({
+                success: false,
+                error: "Quiz not found.",
+                statusCode: 404
+            });
+        }
+
+        if (!quiz.completed_at) {
+            return res.status(400).json({
+                success: false,
+                error: "Please complete the quiz before retrying.",
+                statusCode: 400
+            });
+        }
+
+        //Check the Extra Attempt before calling the AI
+        const features = await Achievement.displayAllUnlockFeatures(userId);
+        const extraAttempt = features.find(f => f.feature_name === 'Extra Attempt');
+
+        if (!extraAttempt || extraAttempt.num_unlock <= 0) {
+            return res.status(400).json({
+                success: false,
+                error: "You have no Extra Attempt left.",
+                statusCode: 400
+            });
+        }
+
+        const document = await Document.getParticularDocument(quiz.document_id);
+
+        if (!document) {
+            return res.status(404).json({
+                success: false,
+                error: "Document not found.",
+                statusCode: 404
+            });
+        }
+
+        const totalQuestions = quiz.questions.length;
+        const oldQuestions = quiz.questions.map(q => q.question);
+        const MAX_TRIES = 5;
+        let questions = [];
+
+        for (let i = 0; i < MAX_TRIES && questions.length < totalQuestions; i++) {
+            const missing = totalQuestions - questions.length;
+            const usedQuestions = [...oldQuestions, ...questions.map(q => q.question)];
+            const newQuestions = await generateQuiz(document.extracted_text, missing, document.language || 'en', usedQuestions);
+
+            questions.push(...newQuestions);
+        }
+
+        questions = questions.slice(0, totalQuestions);
+
+        if (questions.length < totalQuestions) {
+            return res.status(500).json({
+                success: false,
+                error: `AI could only create ${questions.length} of ${totalQuestions} new questions. Please try again.`,
+                statusCode: 500
+            });
+        }
+
+        const earnedPoints = quiz.user_answers.filter(a => a.is_correct).length;
+        const retried = await Quiz.retryQuiz({ quizId, userId, questions, earnedPoints });
+
+        if (!retried) {
+            return res.status(400).json({
+                success: false,
+                error: "The quiz could not be retried.",
+                statusCode: 400
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: { quizId },
+            message: "New quiz is ready.",
+            statusCode: 200
+        });
+
+    } catch (error) {
+        console.error("Fail to retry the quiz due to: " + error);
         next(error);
     }
 };

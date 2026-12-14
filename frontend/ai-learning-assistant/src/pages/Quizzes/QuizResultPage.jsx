@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from 'react-router-dom';
 import quizService from "../../services/QuizService";
+import achievementService from "../../services/AchievementService";
 import Spinner from "../../components/common/Spinner";
+import Modal from "../../components/common/Modal";
 import toast from 'react-hot-toast';
-import { CheckCircle2, XCircle, Trophy, LibraryBig } from 'lucide-react';
+import { CheckCircle2, XCircle, Trophy, LibraryBig, RotateCcw } from 'lucide-react';
 
 
 const QuizResultPage = () => {
@@ -11,6 +13,9 @@ const QuizResultPage = () => {
     const navigate = useNavigate();
     const [results, setResults] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isRetryModalOpen, setIsRetryModalOpen] = useState(false);
+    const [attemptsLeft, setAttemptsLeft] = useState(0);
+    const [retrying, setRetrying] = useState(false);
 
     useEffect(() => {
         const fetchResult = async () => {
@@ -28,10 +33,48 @@ const QuizResultPage = () => {
         fetchResult();
     }, [quizId]);
 
+    const handleOpenRetry = async () => {
+        try {
+            const response = await achievementService.getAllUnlockFeatures();
+            const feature = response.data.find(f => f.feature_name === 'Extra Attempt');
+            setAttemptsLeft(feature?.num_unlock || 0);
+            setIsRetryModalOpen(true);
+
+        } catch (error) {
+            toast.error("Failed to check your extra attempts.");
+            console.error(error);
+        }
+    };
+
+    const handleConfirmRetry = async () => {
+        setIsRetryModalOpen(false);
+        setRetrying(true);
+
+        try {
+            await quizService.retryQuiz(quizId);
+            toast.success("Your new quiz is ready!");
+            navigate(`/quizzes/${quizId}`, { replace: true });
+
+        } catch (error) {
+            toast.error(error.response?.data?.error || "Failed to retry the quiz.");
+            console.error(error);
+            setRetrying(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
                 <Spinner />
+            </div>
+        );
+    }
+
+    if (retrying) {
+        return (
+            <div className="flex flex-col items-center justify-center gap-3 min-h-[60vh]">
+                <Spinner />
+                <p className="text-sm text-slate-500">Generating new questions...</p>
             </div>
         );
     }
@@ -80,14 +123,23 @@ const QuizResultPage = () => {
     return (
         <div className="max-w-3xl mx-auto space-y-5">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
                 <h1 className="text-xl font-bold text-slate-900">{quiz.title}</h1>
-                <button
-                    onClick={() => navigate(-1)}
-                    className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-xl transition-all"
-                >
-                    Back
-                </button>
+                <div className="flex items-center gap-3 shrink-0">
+                    <button
+                        onClick={handleOpenRetry}
+                        className="flex items-center gap-2 px-5 py-2.5 border border-purple-600 text-purple-600 hover:bg-purple-50 font-semibold text-sm rounded-xl transition-all"
+                    >
+                        <RotateCcw className="w-4 h-4" />
+                        Retry
+                    </button>
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-xl transition-all"
+                    >
+                        Back
+                    </button>
+                </div>
             </div>
 
             {/* Score Card */}
@@ -246,6 +298,33 @@ const QuizResultPage = () => {
                     )}
                 </div>
             ))}
+
+            {/* Retry Quiz Modal */}
+            <Modal
+                isOpen={isRetryModalOpen}
+                onClose={() => setIsRetryModalOpen(false)}
+                title={attemptsLeft > 0 ? "Retry this quiz?" : "No Extra Attempt Available"}
+            >
+                <p className="text-sm text-slate-600">
+                    {attemptsLeft > 0
+                        ? `You have ${attemptsLeft} extra attempts left. This will replace all the questions, reset your score and the ${totalEarnPoints} points you earned.`
+                        : "Redeem an Extra Attempt with your points to retry this quiz."}
+                </p>
+                <div className="flex justify-end gap-3 pt-5">
+                    <button
+                        onClick={() => setIsRetryModalOpen(false)}
+                        className="px-4 py-2 text-sm font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 transition-all"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        onClick={attemptsLeft > 0 ? handleConfirmRetry : () => navigate('/achievements/features')}
+                        className="px-4 py-2 text-sm font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-all"
+                    >
+                        {attemptsLeft > 0 ? "Confirm" : "Redeem"}
+                    </button>
+                </div>
+            </Modal>
         </div>
     );
 }

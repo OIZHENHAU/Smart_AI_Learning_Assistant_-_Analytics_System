@@ -8,7 +8,7 @@ const LANGUAGE_NAMES = {
     ar: 'Arabic'
 };
 
-function pickShortParagraphFromDocument(text, count) {
+function pickShortParagraphFromDocument(text, count, randomStart = false) {
     text = text.replace(/-- \d+ of \d+ --/g, ' ').replace(/\s+/g, ' ').trim();
 
     if (text.length <= count * 700) {
@@ -19,7 +19,14 @@ function pickShortParagraphFromDocument(text, count) {
     const eachPartOfDocument = [];
 
     for (let i = 0; i < count; i++) {
-        const startLength = i * paragraphLength;
+        let startLength = i * paragraphLength;
+
+        //For a retry, read a different part of each section
+        if (randomStart) {
+            startLength += Math.floor(Math.random() * (paragraphLength - 700));
+        }
+
+        //Take 700 characters from this section
         eachPartOfDocument.push(text.substring(startLength, startLength + 700));
     }
 
@@ -135,18 +142,23 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
  * @param {string} text - Document text
  * @param {number} numQuestions - Number of questions
  * @param {string} language - Language code for output
+ * @param {Array<string>} oldQuestions - Questions that should not be repeated (used when retrying a quiz)
  * @returns {Promise<Array<{question: string, options: Array, correctAnswer: string, explanation: string, difficulty: string}>>}
  */
-export const generateQuiz = async (text, numQuestions = 10, language = 'en') => {
+export const generateQuiz = async (text, numQuestions = 10, language = 'en', oldQuestions = []) => {
     let inputText = '';
     let langInstruction = '';
+    let avoidInstruction = '';
 
     if (process.env.AI_PROVIDER === 'qwen') {
-        inputText = pickShortParagraphFromDocument(text, numQuestions);
+        inputText = pickShortParagraphFromDocument(text, numQuestions, oldQuestions.length > 0);
 
     } else {
         inputText = text.substring(0, 15000);
 
+        if (oldQuestions.length > 0) {
+            avoidInstruction = `Do NOT repeat these questions:\n${oldQuestions.join('\n')}`;
+        }
     }
 
     if (language !== 'en') {
@@ -155,6 +167,7 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en') => 
 
     const promptQuestion = `Generate exactly ${numQuestions} multiple choice questions from the following text.
     ${langInstruction}
+    ${avoidInstruction}
     Format each queston as:
     Q: [Question]
     Q1: [Option 1]
@@ -227,6 +240,11 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en') => 
                 }
             }
 
+            //Skip a broken question that has no correct answer
+            if (!correctAnswer) {
+                continue;
+            }
+
             // Resolve "Q3" or "Q3: full text" to the actual option text
             if (correctAnswer.match(/^Q(\d+)/)) {
                 const idx = parseInt(correctAnswer.match(/^Q(\d+)/)[1]) - 1;
@@ -235,7 +253,7 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en') => 
                 }
             }
 
-            if (questions.some(q => q.question === question)) {
+            if (questions.some(q => q.question === question) || oldQuestions.includes(question)) {
                 continue;
             }
 

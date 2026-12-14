@@ -48,6 +48,7 @@ export const API_PATHS = {
         GET_ALL_QUIZZES: "/api/quizzes/all-quizzes",
         GET_QUIZ_BY_ID: (id) => `/api/quizzes/quiz/${id}`,
         SUBMIT_QUIZ: (id) => `/api/quizzes/${id}/submit`,
+        RETRY_QUIZ: (id) => `/api/quizzes/${id}/retry`,
         GET_QUIZ_RESULT: (id) => `/api/quizzes/${id}/results`,
         DELETE_QUIZ: (id) => `/api/quizzes/${id}`,
         GET_QUIZ_HINT: (quizId, questionId) => `/api/quizzes/${quizId}/hint/${questionId}`,

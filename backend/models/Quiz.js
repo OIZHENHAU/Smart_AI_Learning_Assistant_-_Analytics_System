@@ -318,6 +318,95 @@ const Quiz = {
         return true;
     },
 
+    //Replace the questions and reset the result. The transaction undoes everything if one step fails.
+    async retryQuiz({ quizId, userId, questions, earnedPoints }) {
+        const connection = await db.getConnection();
+
+        try {
+            await connection.beginTransaction();
+
+            //Reset the result (only if the quiz is completed)
+            const [quizResult] = await connection.execute(
+                `
+                UPDATE quizzes
+                SET score = 0, completed_at = NULL, total_questions = ?, num_points = ?, duration_seconds = ?
+                WHERE id = ? AND user_id = ? AND completed_at IS NOT NULL
+                `,
+                [questions.length, questions.length, questions.length * 60, quizId, userId]
+            );
+
+            //Use one Extra Attempt
+            const [featureResult] = await connection.execute(
+                `
+                UPDATE unlocked_features
+                SET num_unlock = num_unlock - 1
+                WHERE user_id = ? AND feature_name = 'Extra Attempt' AND num_unlock > 0
+                LIMIT 1
+                `,
+                [userId]
+            );
+
+            if (quizResult.affectedRows === 0 || featureResult.affectedRows === 0) {
+                await connection.rollback();
+                return false;
+            }
+
+            //Take back the points earned from the previous attempt
+            await connection.execute(
+                `
+                UPDATE achievements
+                SET total_points = GREATEST(total_points - ?, 0)
+                WHERE user_id = ?
+                `,
+                [earnedPoints, userId]
+            );
+
+            //Delete the old answers, options and questions
+            await connection.execute(`DELETE FROM user_answers WHERE quiz_id = ?`, [quizId]);
+            await connection.execute(
+                `
+                DELETE opt
+                FROM options opt
+                JOIN questions q
+                    ON opt.question_id = q.id
+                WHERE q.quiz_id = ?
+                `,
+                [quizId]
+            );
+            await connection.execute(`DELETE FROM questions WHERE quiz_id = ?`, [quizId]);
+
+            //Insert the new questions and options
+            for (const q of questions) {
+                const [questionResult] = await connection.execute(
+                    `INSERT INTO questions (quiz_id, question, hints, correct_answer, explanation, difficulty, topic, num_points)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                    [quizId, q.question, q.hints, q.correctAnswer, q.explanation || null,
+                        q.difficulty || 'medium', q.topic || null, 1
+                    ]
+                );
+
+                for (const opt of q.options) {
+                    await connection.execute(
+                        `INSERT INTO options (question_id, option_text)
+                        VALUES (?, ?)`,
+                        [questionResult.insertId, opt]
+                    );
+                }
+            }
+
+            await connection.commit();
+            return true;
+
+        } catch (error) {
+            await connection.rollback();
+            console.error("Fail to retry the quiz due to: " + error);
+            throw error;
+
+        } finally {
+            connection.release();
+        }
+    },
+
     async getQuizResults({ quizId, userId }) {
         //Get quiz
         const [quizzes] = await db.execute(
