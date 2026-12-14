@@ -150,14 +150,6 @@ export const setReminder = async (req, res, next) => {
         const { id: eventId } = req.params;
         const minutesBefore = Number(req.body.minutesBefore) || 30;
 
-        if (!req.user.phone_number) {
-            return res.status(400).json({
-                success: false,
-                error: "Please provide a phone number to your profile first.",
-                statusCode: 400
-            });
-        }
-
         if (minutesBefore <= 0) {
             return res.status(400).json({
                 success: false,
@@ -191,12 +183,12 @@ export const setReminder = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            message: "SMS reminder was scheduled.",
+            message: "Reminder was scheduled.",
             statusCode: 200
         });
 
     } catch (error) {
-        console.error("Fail to schedule the SMS reminder due to: " + error);
+        console.error("Fail to schedule the WhatsApp reminder due to: " + error);
         next(error);
     }
 }
@@ -220,12 +212,12 @@ export const cancelReminder = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            message: "SMS reminder was cancelled.",
+            message: "Reminder was cancelled.",
             statusCode: 200
         });
 
     } catch (error) {
-        console.error("Fail to cancel the SMS reminder due to: " + error);
+        console.error("Fail to cancel the WhatsApp reminder due to: " + error);
         next(error);
     }
 }

@@ -32,3 +32,14 @@ export const sendResetPasswordEmail = async (email, username, resetUrl) => {
         `
     });
 };
+
+export const sendReminderEmail = async (email, username, title, startTime) => {
+    const eventTime = new Date(startTime).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' });
+
+    await transporter.sendMail({
+        from: `"LearnAI" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: `Reminder: "${title}" is starting soon!`,
+        text: `Hello ${username},\n\nThis is a friendly reminder that your event "${title}" is starting at ${eventTime}.\n\nBest regards,\nLearnAI Team`
+    })
+}
