@@ -15,23 +15,24 @@ import {
     forgotPassword,
     resetPassword
 } from "../controller/AuthController.js";
+import validate from '../middleware/Validate.js';
 
 const router = express.Router();
 
 const registerValidationCheck = [
     body('username').trim().isLength({min: 3}).withMessage('The username must have at least 3 characters.'),
     body('email').isEmail().normalizeEmail().withMessage('Please enter a valid email.'),
-    body('password').isLength({min: 5}).withMessage("The password must have at least 5 characters.")
+    body('password').isLength({min: 6}).withMessage("The password must have at least 6 characters.")
 
 ];
 
 const loginValidationCheck = [
     body('email').isEmail().normalizeEmail().withMessage("Please enter a valid email."),
-    body('password').isLength({min: 0}).withMessage("Password cannot be left empty.")
+    body('password').notEmpty().withMessage("Password cannot be left empty.")
 ];
 
-router.post("/register", registerValidationCheck, register);
-router.post("/login", loginValidationCheck, login);
+router.post("/register", registerValidationCheck, validate, register);
+router.post("/login", loginValidationCheck, validate, login);
 
 router.get('/profile', protect, viewProfile);
 router.put('/profile', protect, updateProfile);
@@ -43,7 +44,7 @@ router.post('/admin/users/:id/approve', protect, requireRole('admin'), approveUs
 router.post('/admin/users/:id/deactivate', protect, requireRole('admin'), deactivateUserAccount);
 router.delete('/admin/users/:id', protect, requireRole('admin'), adminDeleteUser);
 
-router.post("/forgot-password", body('email').isEmail().normalizeEmail(), forgotPassword);
+router.post("/forgot-password", body('email').isEmail().normalizeEmail().withMessage('Please enter a valid email.'), validate, forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 
 export default router;

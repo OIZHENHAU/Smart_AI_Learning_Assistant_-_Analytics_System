@@ -76,9 +76,10 @@ const RegisterPage = () => {
             }
 
         } catch (error) {
-            const msg = error.message || "Failed to register. Please try again.";
-            setError(msg);
-            toast.error(msg);
+            const error_message = error.error || error.message || "Failed to register. Please try again.";
+            setError(error_message);
+            toast.error(error_message);
+            
         } finally {
             //Clear the token again since the user is expected to log in manually.
             clearSession();

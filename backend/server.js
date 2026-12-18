@@ -71,7 +71,7 @@ app.use((req, res) => {
 });
 
 cron.schedule('* * * * *', () => {
-    ReminderService.processDueReminders().catch((err) => console.error('Rminder cron failed due to: ', err));
+    ReminderService.processDueReminders().catch((err) => console.error('Reminder cron failed due to: ', err));
 })
 
 const getMillisecondsUntilNext8AM = () => {
@@ -124,7 +124,7 @@ app.listen(PORT, () => {
     initDailyGoalResetScheduler();
 });
 
-process.on('unhandleRejection', (err) => {
+process.on('unhandledRejection', (err) => {
     console.error(`Error: ${err.message}`);
     process.exit(1);
 });

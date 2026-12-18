@@ -30,8 +30,8 @@ const ResetPasswordPage = () => {
         e.preventDefault();
         setError('');
 
-        if (newPassword.length < 5) {
-            setError("The password must at least have 5 characters.");
+        if (newPassword.length < 6) {
+            setError("The password must be at least 6 characters.");
             return;
         }
 

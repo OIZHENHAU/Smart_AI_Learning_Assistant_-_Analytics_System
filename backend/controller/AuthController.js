@@ -454,10 +454,10 @@ export const resetPassword = async(req, res, next) => {
         const { token } = req.params;
         const { newPassword, confirmPassword } = req.body;
 
-        if (!newPassword || newPassword.length < 5) {
+        if (!newPassword || newPassword.length < 6) {
             return res.status(400).json({
                 success: false,
-                error: "The password must be at least 5 characters.",
+                error: "The password must be at least 6 characters.",
                 statusCode: 400
             });
         }
