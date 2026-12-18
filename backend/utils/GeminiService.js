@@ -253,6 +253,16 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en', old
                 }
             }
 
+            //The AI sometimes gives a correct answer that is not one of the options
+            const matchedOption = options.find(o => o.toLowerCase() === correctAnswer.toLowerCase());
+
+            if (!matchedOption) {
+                console.warn('Skipped question because the correct answer is not in the options:', question);
+                continue;
+            }
+            
+            correctAnswer = matchedOption;
+
             if (questions.some(q => q.question === question) || oldQuestions.includes(question)) {
                 continue;
             }

@@ -21,19 +21,41 @@ if (AI_AGENT === 'qwen') {
     const LLM_MODEL = process.env.QWEN_MODEL || 'qwen-assistant';
 
     aiPromptGenerate = async (prompt) => {
-        const response = await client.chat.completions.create({
-            model: LLM_MODEL,
-            messages: [
-                { role: 'system', content: SYSTEM_PROMPT },
-                { role: 'user', content: prompt }
-            ],
-            //Controls the creativity of the generated text
-            temperature: Number(process.env.QWEN_TEMPERATURE || 0.7),
-            max_tokens: 3000
-        });
-        const text = response.choices[0]?.message?.content || '';
-        //Remove the <think></think> section that generated during the LLM model prompt from the response
-        return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+        //Try 2 times in case the model gives an empty answer or the request fails once
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                const response = await client.chat.completions.create({
+                    model: LLM_MODEL,
+                    messages: [
+                        { role: 'system', content: SYSTEM_PROMPT },
+                        { role: 'user', content: prompt }
+                    ],
+                    temperature: Number(process.env.QWEN_TEMPERATURE || 0.7),
+                    max_tokens: 3000
+                });
+                
+                const text = response.choices[0]?.message?.content || '';
+                const answer = text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+
+                if (answer) {
+                    return answer;
+                }
+                console.warn(`Qwen returned an empty answer (attempt ${attempt}).`);
+
+            } catch (error) {
+                console.error(`Qwen request failed (attempt ${attempt}): ${error.message}`);
+
+                if (attempt === 2) {
+                    const aiError = new Error('The AI service is not available right now. Please make sure Ollama is running and try again.');
+                    aiError.statusCode = 503;
+                    throw aiError;
+                }
+            }
+        }
+
+        const emptyError = new Error('The AI returned an empty answer. Please try again.');
+        emptyError.statusCode = 502;
+        throw emptyError;
     };
 
 } else if (AI_AGENT === 'gemini') {
