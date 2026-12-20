@@ -133,12 +133,12 @@ const QuizResultPage = () => {
                         <RotateCcw className="w-4 h-4" />
                         Retry
                     </button>
-                    <button
+                    {/* <button
                         onClick={() => navigate(-1)}
                         className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-xl transition-all"
                     >
                         Back
-                    </button>
+                    </button> */}
                 </div>
             </div>
 
