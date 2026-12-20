@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { User, Mail, Lock, Phone, LogOut, TriangleAlert } from 'lucide-react';
+import { User, Mail, Lock, Phone, LogOut, TriangleAlert, Send, BadgeCheck } from 'lucide-react';
 import authService from '../../services/AuthService';
 import { useAuth } from "../../context/AuthContext";
 import toast from 'react-hot-toast';
@@ -34,6 +34,7 @@ const ProfilePage = () => {
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
+    const [telegramChatId, setTelegramChatId] = useState("");
 
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
@@ -47,6 +48,7 @@ const ProfilePage = () => {
                 setUsername(profile.username || user?.username || "");
                 setEmail(profile.email || user?.email || "");
                 setPhone(profile.phoneNumber || user?.phoneNumber || "");
+                setTelegramChatId(profile.telegramChatId || "");
             } catch {
                 setUsername(user?.username || "");
                 setEmail(user?.email || "");
@@ -65,7 +67,7 @@ const ProfilePage = () => {
         }
         setSaving(true);
         try {
-            await authService.updateProfile({ username, phoneNumber: phone });
+            await authService.updateProfile({ username, phoneNumber: phone, telegramChatId });
             updateUser({ username, phoneNumber: phone });
             toast.success("Profile updated successfully.");
 
@@ -169,6 +171,55 @@ const ProfilePage = () => {
                         placeholder="Phone number"
                     />
                 </div>
+            </div>
+
+            {/* Telegram Notifications */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <BadgeCheck className="w-5 h-5 fill-purple-600 text-white" />
+                        <h2 className="text-base font-bold text-slate-800">Event Notification</h2>
+                    </div>
+                    <span className={`text-xs font-semibold px-3 py-1 rounded-full ${telegramChatId ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                        {telegramChatId ? 'Connected' : 'Not connected'}
+                    </span>
+                </div>
+                <p className="text-sm text-slate-600">
+                    Get your event reminders on Telegram. Follow these steps once:
+                </p>
+
+                <ol className="space-y-3 text-sm text-slate-700">
+                    <li className="flex items-start gap-3">
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">1</span>
+                        <div>
+                            Open<a href="https://t.me/LearnAIReminderBot" target="_blank" rel="noopener noreferrer"
+                               className="ml-1 text-purple-600 font-semibold hover:underline">@LearnAIReminderBot</a> and press <b>Start</b>.
+                        </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">2</span>
+                        <div>
+                            Open<a href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer"
+                               className="ml-1 text-purple-600 font-semibold hover:underline">@userinfobot</a>. Press <b>Start</b>.
+                        </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">3</span>
+                        <div>Copy the <b>ID</b> number it replies with.</div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">4</span>
+                        <div>Paste the ID below and click <b>Save Changes</b> at the bottom of this page.</div>
+                    </li>
+                </ol>
+
+                <InputField
+                    label="Telegram Chat ID"
+                    icon={Send}
+                    value={telegramChatId}
+                    onChange={(e) => setTelegramChatId(e.target.value)}
+                    placeholder="e.g. 987654321"
+                />
             </div>
 
             {/* Change Password */}

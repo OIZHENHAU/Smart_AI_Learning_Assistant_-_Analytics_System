@@ -129,12 +129,12 @@ const User = {
         return rows[0];
     },
 
-    async updateUserProfile(userId, {username, email, phone_number, role}) {
+    async updateUserProfile(userId, {username, email, phone_number, telegram_chat_id, role}) {
         const [result] = await db.execute(
             `UPDATE users
-             SET username = ?, email = ?, phone_number = ?, role = ?
+             SET username = ?, email = ?, phone_number = ?, telegram_chat_id = ?, role = ?
              WHERE id = ?`,
-             [username, email.toLowerCase(), phone_number || null, role, userId]
+             [username, email.toLowerCase(), phone_number || null, telegram_chat_id || null, role, userId]
         );
         return result;
     },

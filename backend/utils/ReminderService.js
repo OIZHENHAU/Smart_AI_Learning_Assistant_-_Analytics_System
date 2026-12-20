@@ -1,6 +1,6 @@
 import db from '../config/MySQL.js';
 import { sendReminderEmail } from './EmailService.js';
-import { sendWhatsAppReminder } from './WhatsAppService.js';
+import { sendTelegramReminder } from './TelegramService.js';
 
 const ReminderService = {
     async scheduleReminder({ eventId, userId, remindAt, minutesBefore }) {
@@ -22,7 +22,7 @@ const ReminderService = {
     async processDueReminders() {
         const [dueReminders] = await db.execute(
             `
-            SELECT er.id, ce.title, ce.start_time, u.email, u.username, u.phone_number
+            SELECT er.id, ce.title, ce.start_time, u.email, u.username, u.telegram_chat_id
             FROM event_reminders er
             JOIN calendar_events ce ON ce.id = er.event_id
             JOIN users u ON u.id = er.user_id
@@ -36,9 +36,9 @@ const ReminderService = {
                 await sendReminderEmail(reminder.email, reminder.username, reminder.title, reminder.start_time);
                 await db.execute(`UPDATE event_reminders SET sent = TRUE WHERE id = ?`, [reminder.id]);
 
-                //WhatsApp is sent as well if the user has a phone number
-                if (reminder.phone_number) {
-                    await sendWhatsAppReminder(reminder.phone_number, reminder.username, reminder.title, reminder.start_time);
+                //Telegram is sent as well if the user has linked their Telegram account
+                if (reminder.telegram_chat_id) {
+                    await sendTelegramReminder(reminder.telegram_chat_id, reminder.username, reminder.title, reminder.start_time);
                 }
 
             } catch (error) {

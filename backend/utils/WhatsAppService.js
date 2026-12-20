@@ -19,7 +19,10 @@ export const sendWhatsAppReminder = async (phoneNumber, username, title, startTi
         })
     });
 
+    const result = await response.text();
+    console.log("WhatsApp API response:", response.status, result);
+
     if (!response.ok) {
-        throw new Error(`Failed to send WhatsApp message: ${await response.text()}`);
+        throw new Error(`Failed to send WhatsApp message: ${result}`);
     }
 }

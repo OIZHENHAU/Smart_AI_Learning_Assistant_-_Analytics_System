@@ -244,6 +244,7 @@ export const viewProfile = async(req, res, nxt) => {
                 username: currentUser.username,
                 email: currentUser.email,
                 phoneNumber: currentUser.phone_number,
+                telegramChatId: currentUser.telegram_chat_id,
                 role: currentUser.role,
                 createdAt: currentUser.created_at,
                 updatedAt: currentUser.updated_at
@@ -259,7 +260,7 @@ export const viewProfile = async(req, res, nxt) => {
 //Update user profile: PUT /api/auth/profile
 export const updateProfile = async(req, res, nxt) => {
     try {
-        const {username, email, phoneNumber} = req.body;
+        const {username, email, phoneNumber, telegramChatId} = req.body;
         const userId = req.user.id;
         const currentUser = await User.findAcountById(userId);
 
@@ -275,6 +276,7 @@ export const updateProfile = async(req, res, nxt) => {
             username: username || currentUser.username,
             email: email || currentUser.email,
             phone_number: phoneNumber || currentUser.phone_number,
+            telegram_chat_id: telegramChatId || currentUser.telegram_chat_id,
             role: currentUser.role
         });
 
