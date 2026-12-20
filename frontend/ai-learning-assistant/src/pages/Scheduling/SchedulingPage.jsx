@@ -450,7 +450,7 @@ const SchedulingPage = () => {
                         </div>
                     </div>
 
-                    <div>
+                    {/* <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Link to (optional)</label>
                         <div className="grid grid-cols-2 gap-3">
                             <select
@@ -485,7 +485,7 @@ const SchedulingPage = () => {
                                 Open {form.documentId ? 'document' : 'quiz'} &rarr;
                             </button>
                         )}
-                    </div>
+                    </div> */}
 
                     <div className="flex gap-3 pt-1">
                         {form.id && (

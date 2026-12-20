@@ -319,7 +319,7 @@ const FillInBlankTakePage = () => {
                                 onClick={() => handleWordPick(word)}
                                 className={`px-3 py-2 rounded-lg text-sm font-medium border-2 transition-all ${
                                     isUsed
-                                        ? 'border-slate-200 text-slate-300 line-through cursor-not-allowed'
+                                        ? 'border-slate-200 text-slate-300 cursor-not-allowed'
                                         : 'border-slate-300 bg-white hover:border-purple-400 hover:bg-purple-50 text-slate-700'
                                 }`}
                             >
