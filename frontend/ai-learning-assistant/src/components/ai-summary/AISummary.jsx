@@ -25,7 +25,7 @@ const AISummary = () => {
             setIsModalOpen(true);
 
         } catch (error) {
-            toast.error('Fail to generate the summary at the AI Summary page');
+            toast.error(error.message || 'Fail to generate the summary at the AI Summary page');
 
         } finally {
             setLoadingAction(null);

@@ -5,7 +5,7 @@ import { getToken } from "./authStorage";
 
 const axiosInstance = axios.create({
     baseURL: BASE_URL,
-    timeout: 80000,
+    timeout: 160000, //160s
     headers: {
         "Content-Type": "application/json",
         Accept: "application/json",

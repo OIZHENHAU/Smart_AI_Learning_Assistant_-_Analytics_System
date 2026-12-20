@@ -9,7 +9,7 @@ const generateQuiz = async (documentId, options) => {
 
     } catch (error) {
         console.error("Fail to generate the quiz at the frontend due to: " + error);
-        throw error;
+        throw error.response?.data || error;
     }
 };
 
@@ -21,7 +21,7 @@ const generateSummary = async (documentId) => {
 
     } catch (error) {
         console.error("Fail to generate the summry at the frontend dut to: " + error);
-        throw error;
+        throw error.response?.data || error;
     }
 };
 
@@ -32,7 +32,7 @@ const aiChat = async (documentId, message) => {
 
     } catch (error) {
         console.error("Fail to chat with AI assistant at the frontend due to: " + error);
-        throw error;
+        throw error.response?.data || error;
     }
 };
 
@@ -43,7 +43,7 @@ const explainConcept = async (documentId, concept) => {
 
     } catch (error) {
         console.error("Fail to ask AI to explain the concept at the frontend due to: " + error);
-        throw error;
+        throw error.response?.data || error;
     }
 };
 
@@ -54,7 +54,7 @@ const getChatHistory = async (documentId) => {
 
     } catch (error) {
         console.error("fail to get the chat hisotry at the frontend due to: " + error);
-        throw error;
+        throw error.response?.data || error;
     }
 };
 
@@ -65,7 +65,7 @@ const generateFlashcard = async (documentId, options = {}) => {
 
     } catch (error) {
         console.error("Fail to generate the flashcards at the frontend due to: " + error);
-        throw error;
+        throw error.response?.data || error;
     }
 }
 
@@ -76,7 +76,7 @@ const generateFillInBlank = async (documentId, options = {}) => {
 
     } catch (error) {
         console.error("Fail to generate the fill-in-the-blank set at the frontend due to: " + error);
-        throw error;
+        throw error.response?.data || error;
     }
 }
 

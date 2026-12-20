@@ -252,41 +252,47 @@ const Achievement = {
         }
     },
 
-    async addAllUnlockFeatures({ userId, featureList }) {
-        const connection = await db.getConnection();
+async addAllUnlockFeatures({ userId, featureList }) {
+    const connection = await db.getConnection();
 
-        try {
-            if (!Array.isArray(featureList) || featureList.length === 0) {
-                return false;
-            }
-
-            //build a placeholder and parameters for batch insert
-            const placeholders = featureList.map(() => '(?, ?, ?, ?, ?, ?)').join(', ');
-            const params = [];
-
-            for (const f of featureList) {
-                const feature_name = f.feature_name || "";
-                const feature_description = f.feature_description || "";
-                const point_needed = f.point_needed || "";
-                const limit_number = f.limit_number || "";
-                const num_unlock = 0;
-
-                params.push(feature_name, feature_description, point_needed, limit_number, num_unlock, userId ?? null);
-            }
-
-            const sql = `INSERT INTO unlocked_features (feature_name, feature_description, point_needed, limit_number, num_unlock, user_id) VALUES ${placeholders}`;
-            await connection.execute(sql, params);
-
-            return true;
-
-        } catch (error) {
-            console.error("Fail to create all the unlock features at the Achievement due to: " + error);
-            throw error;
-
-        } finally {
-            connection.release();
+    try {
+        if (!Array.isArray(featureList) || featureList.length === 0) {
+            return false;
         }
-    },
+
+        const placeholders = featureList.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
+        const params = [];
+
+        for (const f of featureList) {
+            const feature_name = f.feature_name || "";
+            const feature_description = f.feature_description || "";
+            const point_needed = f.point_needed || 0;
+            const limit_number = f.limit_number || 0;
+            const num_unlock = 0;
+            const specific_type = f.specific_type || "";
+            const main_type = f.main_type || "";
+            const specific_number = f.specific_number || 0;
+
+            params.push(feature_name, feature_description, point_needed, limit_number, num_unlock,
+                        specific_type, main_type, specific_number, userId ?? null);
+        }
+
+        const sql = `INSERT INTO unlocked_features
+            (feature_name, feature_description, point_needed, limit_number, num_unlock,
+             specific_type, main_type, specific_number, user_id)
+            VALUES ${placeholders}`;
+        await connection.execute(sql, params);
+
+        return true;
+
+    } catch (error) {
+        console.error("Fail to create all the unlock features at the Achievement due to: " + error);
+        throw error;
+
+    } finally {
+        connection.release();
+    }
+},
 
     async redeemUnlockFeature({ userId, featureId }) {
         const connection = await db.getConnection();
