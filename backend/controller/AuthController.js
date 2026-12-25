@@ -110,7 +110,7 @@ export const login = async(req, res, nxt) => {
             return res.status(403).json({
                 success: false,
                 accountStatus: 'deactivated',
-                error: 'Your account has been activated. Please contact an admin.',
+                error: 'Your account has been deactivated. Please contact an admin.',
                 statusCode: 403
             });
         }
@@ -391,7 +391,7 @@ export const deleteAccount = async(req, res, nxt) => {
     }
 };
 
-function hashResetToken(token) {
+export function hashResetToken(token) {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
 

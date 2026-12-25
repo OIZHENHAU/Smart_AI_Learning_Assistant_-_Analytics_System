@@ -20,12 +20,12 @@ const AISummary = () => {
         try {
             const { data } = await aiService.generateSummary(documentId);
             const { summary } = data;
-            setModalTitle("Genrated Summary.");
+            setModalTitle("Generated Summary.");
             setModalContent(summary);
             setIsModalOpen(true);
 
         } catch (error) {
-            toast.error(error.message || 'Fail to generate the summary at the AI Summary page');
+            toast.error(error.message || 'Failed to generate the summary at the AI Summary page');
 
         } finally {
             setLoadingAction(null);
@@ -44,7 +44,7 @@ const AISummary = () => {
                     </div>
                     <div>
                         <h3 className='text-lg font-semibold text-slate-900'>AI Assistant</h3>
-                        <p className='text-xs text-slate-500'>Powered by Open AI</p>
+                        <p className='text-xs text-slate-500'>Powered by AI Model</p>
                     </div>
                 </div>
             </div>

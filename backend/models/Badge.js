@@ -18,7 +18,7 @@ export const BADGE_TRACK_INFO = [
 ];
 
 //pastDayRecord = distinct active days as "days before today", ascending. Example: [0, 1, 2, 5, 6]
-const computeStreaks = (pastDayRecord) => {
+export const computeStreaks = (pastDayRecord) => {
     //The longest runTrack seen so far.
     let longestDaySteak = 0;
     // The length of the streak being counted right now in the loop.

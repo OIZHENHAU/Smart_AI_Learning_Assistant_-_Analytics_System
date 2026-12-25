@@ -5,6 +5,16 @@ import User from '../models/User.js';
 import Document from '../models/Document.js';
 import { generateQuiz } from '../utils/GeminiService.js';
 
+export const calculateQuizScore = (correctCount, totalQuestions) => {
+    let score = 0;
+
+    if (totalQuestions > 0) {
+        score = Math.round((correctCount / totalQuestions) * 100);
+    }
+
+    return { score, earnedPoints: correctCount };
+}
+
 //Get all quiz from the document GET /api/quizzes/:documentId
 export const getQuizzesByDocument = async (req, res, next) => {
     try {
@@ -284,12 +294,14 @@ export const submitQuiz = async (req, res, next) => {
             }
         }
 
-        const score = Math.round(
-            (correctCount / quiz.total_questions) * 100
-        );
+        // const score = Math.round(
+        //     (correctCount / quiz.total_questions) * 100
+        // );
 
         //Overall points
-        let totalEarnPoints = correctCount;
+        //let totalEarnPoints = correctCount;
+
+        const { score, earnedPoints: totalEarnPoints } = calculateQuizScore(correctCount, quiz.total_questions);
 
         //Update quiz result
         await Quiz.submitQuiz({

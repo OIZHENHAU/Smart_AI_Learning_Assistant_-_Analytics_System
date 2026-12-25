@@ -9,7 +9,7 @@ const isPositiveInteger = (value) => Number.isInteger(value) && value >= 1;
 const isFilled = (value) => typeof value === 'string' && value.trim().length > 0;
 
 //Returns an error message, or null when the data is valid
-const validateSettings = (data, fileCount) => {
+export const validateSettings = (data, fileCount) => {
     if (!data || !Array.isArray(data.dailyGoals) || !Array.isArray(data.badges)) {
         return "The settings data is invalid.";
     }

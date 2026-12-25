@@ -1,4 +1,5 @@
 import { generateText } from './LLMClient.js';
+import { identifyTopics } from './TopicService.js';
 
 const LANGUAGE_NAMES = {
     en: 'English',
@@ -272,7 +273,8 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en', old
             }
         }
 
-        return questions;
+        //AI model gives each question a consistent topic name for the topic breakdown
+        return await identifyTopics(questions);
 
     } catch (error) {
         console.error("Fail to generate quiz by AI due to: " + error);

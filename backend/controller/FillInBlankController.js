@@ -2,7 +2,18 @@ import FillInBlank from '../models/FillInBlank.js';
 import Achievement from '../models/Achievement.js';
 import Badge from '../models/Badge.js';
 
-const normalize = (str) => (str || '').toString().trim().toLowerCase();
+export const normalize = (str) => (str || '').toString().trim().replace(/\s+/g, ' ').toLowerCase();
+
+// Score is the percentage of blanks answered correctly
+export const calculateFillInBlankScore = (correctBlanks, totalBlanks) => {
+    if (totalBlanks > 0) {
+        return Math.round((correctBlanks / totalBlanks) * 100);
+
+    } else {
+        return 0;
+
+    }
+};
 
 //GET get all fill-in-the-blank sets for a document GET /api/fill-in-blank/:documentId
 export const getSetsByDocument = async (req, res, next) => {
@@ -260,7 +271,7 @@ export const submitSet = async (req, res, next) => {
         }
 
         //Group answers by question so a question only counts as correct when every blank in it is correct
-        const answersByQuestion = new Map();
+        //const answersByQuestion = new Map();
 
         let correctBlanks = 0;
         let wrongBlanks = 0;
@@ -286,28 +297,26 @@ export const submitSet = async (req, res, next) => {
             await FillInBlank.saveAnswer({ setId, questionId, blankOrder, selectedWord, isCorrect });
             userAnswers.push({ questionId, blankOrder, selectedWord, isCorrect, answeredAt: new Date() });
 
-            if (!answersByQuestion.has(questionId)) {
-                answersByQuestion.set(questionId, []);
-            }
-            answersByQuestion.get(questionId).push(isCorrect);
+            // if (!answersByQuestion.has(questionId)) {
+            //     answersByQuestion.set(questionId, []);
+            // }
+            // answersByQuestion.get(questionId).push(isCorrect);
         }
 
-        let totalEarnPoints = 0;
+        // let totalEarnPoints = 0;
 
-        for (const results of answersByQuestion.values()) {
-            if (results.every(Boolean)) {
-                totalEarnPoints += 1;
-            }
-        }
+        // for (const results of answersByQuestion.values()) {
+        //     if (results.every(Boolean)) {
+        //         totalEarnPoints += 1;
+        //     }
+        // }
 
         const totalBlanks = correctBlanks + wrongBlanks;
-        const score = totalBlanks > 0 ? Math.round((correctBlanks / totalBlanks) * 100) : 0;
+        const score = calculateFillInBlankScore(correctBlanks, totalBlanks);
 
         await FillInBlank.submitSet({ setId, score, completedAt: new Date() });
 
-        await Achievement.updateEarnPoints({ userId, earnPoints: totalEarnPoints });
         await Achievement.updateDailyGoalProgress({ userId, eventType: 'quiz', amount: 1 });
-        await Achievement.updateDailyGoalProgress({ userId, eventType: 'point', amount: totalEarnPoints });
         await Badge.updateBadgeProgress(userId);
 
         res.status(200).json({
@@ -318,7 +327,6 @@ export const submitSet = async (req, res, next) => {
                 correctBlanks,
                 totalBlanks,
                 percentage: score,
-                total_earn_points: totalEarnPoints,
                 userAnswers
             },
             message: "Fill-in-the-blank set submitted successfully.",
