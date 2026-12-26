@@ -126,7 +126,7 @@ export const findRelevantChunks = (chunks, query, maxChunks = 3) => {
     ]);
 
     //Extract and clean query words
-    const queryWords = query.toLowerCase().split(/\s+/).filter(x => x.length > 2 && !stopWords.has(x));
+    const queryWords = query.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(x => x.length > 2 && !stopWords.has(x));
 
     if (queryWords.length === 0) {
         //Return clean chunks object without MySQL metadata
@@ -138,6 +138,13 @@ export const findRelevantChunks = (chunks, query, maxChunks = 3) => {
         }));
     }
     
+    //Words that appear in fewer chunks are more important, so they get a higher weight
+    const wordWeight = {};
+    for (const word of queryWords) {
+        const chunksWithWord = chunks.filter(chunk => chunk.content.toLowerCase().includes(word)).length;
+        wordWeight[word] = Math.log(1 + chunks.length / (chunksWithWord || 1));
+    }
+
     const scoredChunks = chunks.map((chunk, index) => {
         const content = chunk.content.toLowerCase();
         const contentWords = content.split(/\s+/).length;
@@ -147,11 +154,11 @@ export const findRelevantChunks = (chunks, query, maxChunks = 3) => {
         for (const word of queryWords) {
             //Exact word match (higher score)
             const exactMatch = (content.match(new RegExp(`\\b${word}\\b`, 'g')) || []).length;
-            score += exactMatch * 3;
+            score += exactMatch * 3 * wordWeight[word];
 
             //Partial match (lower score)
             const partialMatch = (content.match(new RegExp(word, 'g')) || []).length;
-            score += Math.max(0, partialMatch - exactMatch) * 1.5;
+            score += Math.max(0, partialMatch - exactMatch) * 1.5 * wordWeight[word];
         }
 
         //Bonus: Multiple query words found

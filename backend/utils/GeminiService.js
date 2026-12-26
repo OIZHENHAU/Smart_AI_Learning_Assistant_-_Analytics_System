@@ -480,7 +480,15 @@ export const chatWithContext = async (question, chunks, language = 'en') => {
     Answer:`;
 
     try {
-        return await generateText(promptQuestion);
+        let answer = await generateText(promptQuestion);
+
+        //The small model sometimes misses an answer that is in the context, so ask one more time
+        if (/couldn.t find|cannot be found|not in the/i.test(answer)) {
+            console.log("The AI could not find the answer, trying one more time.");
+            answer = await generateText(promptQuestion);
+        }
+
+        return answer;
     } catch (error) {
         console.error("Fail to chat with the document context due to " + error);
         throw error;
