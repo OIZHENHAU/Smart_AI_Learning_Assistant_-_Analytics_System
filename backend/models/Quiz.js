@@ -2,40 +2,59 @@ import db from '../config/MySQL.js';
 
 const Quiz = {
     async createQuiz({userId, documentId, title, questions}) {
-        //Insert Quiz
         const TIME_PER_QUESTION_SECONDS = 60;
         let duration_seconds = questions.length * TIME_PER_QUESTION_SECONDS;
 
-        const [quizResult] = await db.execute(
-            `INSERT INTO quizzes (user_id, document_id, title, total_questions, num_points, duration_seconds)
-             VALUES (?, ?, ?, ?, ?, ?)`,
-             [userId, documentId, title, questions.length, questions.length, duration_seconds]
-        );
+        //A transaction needs one connection for all the queries
+        const connection = await db.getConnection();
 
-        const quizId = quizResult.insertId;
+        try {
+            await connection.beginTransaction();
 
-        //Insert Questions
-        for (const q of questions) {
-            const [questionResult] = await db.execute(
-                `INSERT INTO questions (quiz_id, question, hints, correct_answer, explanation, difficulty, topic, num_points)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-                [quizId, q.question, q.hints, q.correctAnswer, q.explanation || null, 
-                    q.difficulty || 'medium', q.topic || null, 1
-                ]
+            //Insert Quiz
+            const [quizResult] = await connection.execute(
+                `INSERT INTO quizzes (user_id, document_id, title, total_questions, num_points, duration_seconds)
+                 VALUES (?, ?, ?, ?, ?, ?)`,
+                 [userId, documentId, title, questions.length, questions.length, duration_seconds]
             );
 
-            const questionId = questionResult.insertId;
+            const quizId = quizResult.insertId;
 
-            //Insert option into quiz
-            for (const opt of q.options) {
-                await db.execute(
-                    `INSERT INTO options (question_id, option_text)
-                    VALUES (?, ?)`,
-                    [questionId, opt]
+            //Insert Questions
+            for (const q of questions) {
+                const [questionResult] = await connection.execute(
+                    `INSERT INTO questions (quiz_id, question, hints, correct_answer, explanation, difficulty, topic, num_points)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                    [quizId, q.question, q.hints, q.correctAnswer, q.explanation || null, 
+                        q.difficulty || 'medium', q.topic || null, 1
+                    ]
                 );
+
+                const questionId = questionResult.insertId;
+
+                //Insert option into quiz
+                for (const opt of q.options) {
+                    await connection.execute(
+                        `INSERT INTO options (question_id, option_text)
+                        VALUES (?, ?)`,
+                        [questionId, opt]
+                    );
+                }
             }
+
+            //Everything was saved successfully
+            await connection.commit();
+            return quizId;
+
+        } catch (error) {
+            //Something failed, so cancel the whole quiz
+            await connection.rollback();
+            console.error("Fail to create the quiz due to: " + error);
+            throw error;
+
+        } finally {
+            connection.release();
         }
-        return quizId;
     },
 
     //Optional filters: search (quiz title, or its document's title / file name), status ('attempted' = completed,
