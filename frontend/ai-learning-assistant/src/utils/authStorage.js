@@ -13,9 +13,14 @@ export const getStoredUser = () => {
     return raw ? JSON.parse(raw) : null;
 };
 
+//The current study session, kept here so that reloading the page continues the same session.
+export const getStudySessionId = () => store.getItem('studySessionId');
+export const saveStudySessionId = (id) => store.setItem('studySessionId', id);
+
 export const saveSession = (token, user) => {
     store.setItem('token', token);
     store.setItem('user', JSON.stringify(user));
+    store.removeItem('studySessionId'); //a new login starts a new study session
 };
 
 export const saveUser = (user) => store.setItem('user', JSON.stringify(user));

@@ -192,23 +192,29 @@ const ProfilePage = () => {
                     <li className="flex items-start gap-3">
                         <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">1</span>
                         <div>
+                            Login to your <b>Telegram</b> Account.
+                        </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">2</span>
+                        <div>
                             Open<a href="https://t.me/LearnAIReminderBot" target="_blank" rel="noopener noreferrer"
                                className="ml-1 text-purple-600 font-semibold hover:underline">@LearnAIReminderBot</a> and press <b>Start</b>.
                         </div>
                     </li>
                     <li className="flex items-start gap-3">
-                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">2</span>
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">3</span>
                         <div>
                             Open<a href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer"
                                className="ml-1 text-purple-600 font-semibold hover:underline">@userinfobot</a>. Press <b>Start</b>.
                         </div>
                     </li>
                     <li className="flex items-start gap-3">
-                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">3</span>
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">4</span>
                         <div>Copy the <b>ID</b> number it replies with.</div>
                     </li>
                     <li className="flex items-start gap-3">
-                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">4</span>
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">5</span>
                         <div>Paste the ID below and click <b>Save Changes</b> at the bottom of this page.</div>
                     </li>
                 </ol>

@@ -17,8 +17,8 @@ const Sidebar = ({isSidebarOpen, toggleSidebar}) => {
         return location.pathname === to || location.pathname.startsWith(to + '/');
     };
 
-    const handleLogout = () => {
-        logout();
+    const handleLogout = async () => {
+        await logout();
         navigate('/login');
     }
 

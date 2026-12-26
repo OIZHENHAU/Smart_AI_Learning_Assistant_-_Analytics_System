@@ -26,7 +26,7 @@ const getStartSession = async () => {
 
 const getEndSession = async (sessionId) => {
     try {
-        const response = await axiosInstance.get(API_PATHS.PROGRESS.GET_END_SESSION(sessionId));
+        const response = await axiosInstance.get(API_PATHS.PROGRESS.GET_END_SESSION(sessionId), { timeout: 5000 }); //5s, so logout never waits too long
         return response.data;
 
     } catch (error) {

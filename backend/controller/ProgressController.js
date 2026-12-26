@@ -87,24 +87,43 @@ export const endSession = async (req, res, next) => {
         const userId = req.user.id;
         const { sessionId } = req.params;
 
-        await db.execute(
-            `
-            UPDATE study_sessions
-            SET ended_at = NOW(),
-                duration_minutes = TIMESTAMPDIFF(MINUTE, started_at, NOW())
-            WHERE id = ? AND user_id = ?
-            `,
-            [sessionId, userId]
-        );
+        const connection = await db.getConnection();
+        let minutesStudied = 0;
 
-        const [rows] = await db.execute(
-            `
-            SELECT duration_minutes FROM study_sessions WHERE id = ? AND user_id = ?
-            `,
-            [sessionId, userId]
-        );
+        try {
+            await connection.beginTransaction();
 
-        const minutesStudied = rows[0]?.duration_minutes || 0;
+            //Minutes already counted before this update (FOR UPDATE stops double counting)
+            const [before] = await connection.execute(
+                `SELECT duration_minutes FROM study_sessions WHERE id = ? AND user_id = ? FOR UPDATE`,
+                [sessionId, userId]
+            );
+
+            await connection.execute(
+                `UPDATE study_sessions
+                SET ended_at = NOW(),
+                    duration_minutes = TIMESTAMPDIFF(MINUTE, started_at, NOW())
+                WHERE id = ? AND user_id = ?`,
+                [sessionId, userId]
+            );
+
+            const [after] = await connection.execute(
+                `SELECT duration_minutes FROM study_sessions WHERE id = ? AND user_id = ?`,
+                [sessionId, userId]
+            );
+
+            await connection.commit();
+
+            //A reloaded page ends the same session again, so only add the new minutes
+            minutesStudied = (after[0]?.duration_minutes || 0) - (before[0]?.duration_minutes || 0);
+
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+
+        } finally {
+            connection.release();
+        }
         
         // Update the user's daily goal progress based on the study session duration
         if (minutesStudied > 0) {

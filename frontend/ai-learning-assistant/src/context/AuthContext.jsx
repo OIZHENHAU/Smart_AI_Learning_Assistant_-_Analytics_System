@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { getToken, getStoredUser, saveSession, saveUser, clearSession } from "../utils/authStorage";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
+import { getToken, getStoredUser, saveSession, saveUser, clearSession, getStudySessionId, saveStudySessionId } from "../utils/authStorage";
+import progressService from "../services/ProgressService";
 
 // createContext() is a React API that creates a "container" for data you want to share 
 // across many components without manually passing the props down through every level.
@@ -26,6 +27,8 @@ export const AuthProvider = ({children}) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const sessionIdRef = useRef(null); //id of the current study session
+    const isStartingRef = useRef(false); //stops StrictMode from creating two rows
 
     useEffect(() => { checkAuthStatus(); }, []);
 
@@ -56,9 +59,57 @@ export const AuthProvider = ({children}) => {
         setIsAuthenticated(true);
     };
 
-    const logout = () => {
-        clearSession();
+    const startStudySession = async () => {
+        const savedId = getStudySessionId();
+        if (savedId) {
+            sessionIdRef.current = savedId; //page was reloaded, continue the same session
+            return;
+        }
 
+        if (isStartingRef.current) return;
+        isStartingRef.current = true;
+
+        try {
+            const data = await progressService.getStartSession();
+            sessionIdRef.current = data.data.sessionId;
+            saveStudySessionId(data.data.sessionId);
+        } catch (error) {
+            console.error("Fail to start the study session due to: " + error);
+        } finally {
+            isStartingRef.current = false;
+        }
+    };
+
+    const endStudySession = async () => {
+        const sessionId = sessionIdRef.current;
+        if (!sessionId) return;
+
+        //so the same session is not ended twice
+        sessionIdRef.current = null;
+
+        try {
+            await progressService.getEndSession(sessionId);
+        } catch (error) {
+            console.error("Fail to end the study session due to: " + error);
+        }
+    };
+
+    //Save the minutes so far, but keep the session running
+    const saveStudyTime = async () => {
+        if (!sessionIdRef.current) return;
+
+        try {
+            await progressService.getEndSession(sessionIdRef.current);
+        } catch (error) {
+            console.error("Fail to save the study time due to: " + error);
+        }
+    };
+
+    const logout = async () => {
+        //End the study session first, because the request needs the token.
+        await endStudySession();
+
+        clearSession();
         setUser(null);
         setIsAuthenticated(false);
         window.location.href = '/'
@@ -78,7 +129,10 @@ export const AuthProvider = ({children}) => {
         login,
         logout,
         updateUser,
-        checkAuthStatus
+        checkAuthStatus,
+        startStudySession,
+        endStudySession,
+        saveStudyTime
     };
 
     //AuthContext.Provider wraps components and supplies the value. Any components inside it can read that value.

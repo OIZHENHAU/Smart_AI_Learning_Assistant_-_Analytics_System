@@ -1,46 +1,35 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Sidebar from './Sidebar';
 import Header from './Header';
-import progressService from "../../services/ProgressService";
+import { useAuth } from "../../context/AuthContext";
 import achievementService from "../../services/AchievementService";
 import BadgeUnlockedModal from "../achievements/BadgeUnlockedModal";
 
 const AppLayout = ({children}) => {
     const [isSideBarOpen, setIsSideBarOpen] = useState(false);
     const [newBadges, setNewBadges] = useState([]);
-    const sessionIdRef = useRef(null);
+    const { startStudySession, endStudySession, saveStudyTime } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
 
     useEffect(() => {
-        const startSession = async () => {
-            try {
-                const data = await progressService.getStartSession();
-                sessionIdRef.current = data?.data?.sessionId || null;
+        startStudySession();
 
-            } catch (error) {
-                console.error("Fail to catch the start session at the layout due to: " + error);
-            }
-        };
-
-        const endSession = () => {
-            if (sessionIdRef.current) {
-                progressService.getEndSession(sessionIdRef.current).catch(() => {});
-                sessionIdRef.current = null;
-            }
-        };
-
-        startSession();
-
-        window.addEventListener("beforeunload", endSession);
+        window.addEventListener("beforeunload", endStudySession);
         return () => {
-            endSession();
-            window.removeEventListener("beforeunload", endSession);
+            endStudySession();
+            window.removeEventListener("beforeunload", endStudySession);
         };
+        
     }, []);
 
     
+    //Save the study time every time the user opens another page
+    useEffect(() => {
+        saveStudyTime();
+    }, [location.pathname]);
+
     useEffect(() => {
         let cancelled = false;
 
