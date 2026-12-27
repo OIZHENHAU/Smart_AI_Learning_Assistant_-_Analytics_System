@@ -2,21 +2,31 @@ import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import authService from "../../services/AuthService";
 import { KeyRound, Lock, CheckCircle2, ChevronLeft } from "lucide-react";
+import PasswordToggle from "../../components/common/PasswordToggle";
 
-const PasswordInput = ({ value, onChange, placeholder }) => (
-    <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-            <Lock className="h-5 w-5" strokeWidth={2}/>
+const PasswordInput = ({ value, onChange, placeholder }) => {
+    const [showPassword, setShowPassword] = useState(false);
+
+    return (
+        <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                <Lock className="h-5 w-5" strokeWidth={2}/>
+            </div>
+            <input
+                type={showPassword ? "text" : "password"}
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder}
+                className="w-full h-12 pl-12 pr-12 border-2 border-slate-200 rounded-xl bg-slate-50 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-purple-400 focus:bg-white"
+            />
+            <PasswordToggle
+                visible={showPassword}
+                onToggle={() => setShowPassword(!showPassword)}
+                className="absolute inset-y-0 right-0 pr-4"
+            />
         </div>
-        <input
-            type="password"
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder}
-            className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-purple-400 focus:bg-white"
-        />
-    </div>
-);
+    );
+};
 
 const ResetPasswordPage = () => {
     const { token } = useParams();

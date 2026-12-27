@@ -5,23 +5,32 @@ import { useAuth } from "../../context/AuthContext";
 import toast from 'react-hot-toast';
 import Spinner from "../../components/common/Spinner";
 import Modal from "../../components/common/Modal";
+import PasswordToggle from "../../components/common/PasswordToggle";
 
-const InputField = ({ label, icon: Icon, type = "text", value, onChange, placeholder, readOnly }) => (
-    <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1.5">{label}</label>
-        <div className="flex items-center gap-3 px-4 py-3 border border-slate-200 rounded-xl bg-white focus-within:border-purple-400 focus-within:ring-2 focus-within:ring-purple-100 transition-all">
-            <Icon className="w-4 h-4 text-slate-400 shrink-0" />
-            <input
-                type={type}
-                value={value}
-                onChange={onChange}
-                placeholder={placeholder}
-                readOnly={readOnly}
-                className={`flex-1 text-sm text-slate-800 outline-none bg-transparent ${readOnly ? 'text-slate-500' : ''}`}
-            />
+const InputField = ({ label, icon: Icon, type = "text", value, onChange, placeholder, readOnly }) => {
+    const [showPassword, setShowPassword] = useState(false);
+    const isPassword = type === "password";
+
+    return (
+        <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{label}</label>
+            <div className="flex items-center gap-3 px-4 py-3 border border-slate-200 rounded-xl bg-white focus-within:border-purple-400 focus-within:ring-2 focus-within:ring-purple-100 transition-all">
+                <Icon className="w-4 h-4 text-slate-400 shrink-0" />
+                <input
+                    type={isPassword && showPassword ? "text" : type}
+                    value={value}
+                    onChange={onChange}
+                    placeholder={placeholder}
+                    readOnly={readOnly}
+                    className={`flex-1 text-sm text-slate-800 outline-none bg-transparent ${readOnly ? 'text-slate-500' : ''}`}
+                />
+                {isPassword && (
+                    <PasswordToggle visible={showPassword} onToggle={() => setShowPassword(!showPassword)} />
+                )}
+            </div>
         </div>
-    </div>
-);
+    )
+};
 
 const ProfilePage = () => {
     const { user, logout, updateUser } = useAuth();

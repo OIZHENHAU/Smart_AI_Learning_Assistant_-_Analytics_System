@@ -6,26 +6,39 @@ import achievementService from '../../services/AchievementService';
 import { Brain, Mail, Lock, ArrowRight, Clock, ShieldOff } from "lucide-react";
 import toast from 'react-hot-toast';
 import Modal from '../../components/common/Modal';
+import PasswordToggle from "../../components/common/PasswordToggle";
 
-const AuthInput = ({ label, icon: Icon, type = "text", value, onChange, placeholder, focusKey, focusedField, onFocus, onBlur }) => (
-    <div className="space-y-2">
-        <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">{label}</label>
-        <div className="relative">
-            <div className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${focusedField === focusKey ? 'text-purple-500' : 'text-slate-400'}`}>
-                <Icon className="h-5 w-5" strokeWidth={2} />
+const AuthInput = ({ label, icon: Icon, type = "text", value, onChange, placeholder, focusKey, focusedField, onFocus, onBlur }) => {
+    const [showPassword, setShowPassword] = useState(false);
+    const isPassword = type === "password";
+
+    return (
+        <div className="space-y-2">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">{label}</label>
+            <div className="relative">
+                <div className={`absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-200 ${focusedField === focusKey ? 'text-purple-500' : 'text-slate-400'}`}>
+                    <Icon className="h-5 w-5" strokeWidth={2} />
+                </div>
+                <input
+                    type={isPassword && showPassword ? "text" : type}
+                    value={value}
+                    onChange={onChange}
+                    onFocus={() => onFocus(focusKey)}
+                    onBlur={() => onBlur(null)}
+                    placeholder={placeholder}
+                    className={`w-full h-12 pl-12 ${isPassword ? 'pr-12' : 'pr-4'} border-2 border-slate-200 rounded-xl bg-slate-50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-purple-400 focus:bg-white`}
+                />
+                {isPassword && (
+                    <PasswordToggle
+                        visible={showPassword}
+                        onToggle={() => setShowPassword(!showPassword)}
+                        className="absolute inset-y-0 right-0 pr-4"
+                    />
+                )}
             </div>
-            <input
-                type={type}
-                value={value}
-                onChange={onChange}
-                onFocus={() => onFocus(focusKey)}
-                onBlur={() => onBlur(null)}
-                placeholder={placeholder}
-                className="w-full h-12 pl-12 pr-4 border-2 border-slate-200 rounded-xl bg-slate-50 text-slate-900 placeholder-slate-400 text-sm font-medium transition-all duration-200 focus:outline-none focus:border-purple-400 focus:bg-white"
-            />
         </div>
-    </div>
-);
+    );
+};
 
 const LoginPage = () => {
     const [email, setEmail] = useState('');
