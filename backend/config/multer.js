@@ -25,19 +25,12 @@ const storage = multer.diskStorage({
 });
 
 //File filter - only PDFs
-const allowedTypes = [
-    "application/pdf",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-];
-
 const fileFilter = (req, file, cb) => {
-    if (allowedTypes.includes(file.mimetype)) {
+    if (file.mimetype === "application/pdf") {
         cb(null, true);
 
     } else {
-        cb(new Error("Only PDF, DOCX, PPTX allowed!"), false);
-        
+        cb(new Error("Only PDF is allowed"), false);
     }
 };
 

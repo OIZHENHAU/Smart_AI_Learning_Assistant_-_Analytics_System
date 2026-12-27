@@ -9,9 +9,9 @@ const errorHandling = (err, req, res, next) => {
     statusCode = 400;
     error_message = 'The file is too large. Maximum size is 10MB.';
 
-  } else if (err.message === 'Only PDF, DOCX, PPTX allowed!') {
+  } else if (err.message === 'Only PDF is allowed') {
     statusCode = 400;
-    error_message = 'Only PDF, DOCX, and PPTX files are allowed.';
+    error_message = 'Only PDF is allowed';
     
   }
 

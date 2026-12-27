@@ -88,10 +88,19 @@ const DocumentListPage = () => {
     const handleFileChange = (x) => {
         const file = x.target.files[0];
 
-        if (file) {
-            setUploadFile(file);
-            setUploadTitle(file.name.replace(/\.[^/.]+$/, ""));
+        if (!file) {
+            return;
         }
+
+        //Only PDF files can be uploaded
+        if (!file.name.toLowerCase().endsWith('.pdf')) {
+            toast.error("Only PDF is allowed");
+            x.target.value = ""; //so the same file can be chosen again
+            return;
+        }
+
+        setUploadFile(file);
+        setUploadTitle(file.name.replace(/\.[^/.]+$/, ""));
     };
 
     const handleUpload = async (x) => {
@@ -129,7 +138,7 @@ const DocumentListPage = () => {
             fetchDocuments();
 
         } catch (error) {
-            toast.error(error.message || "Uplaod document failed at the document page.");
+            toast.error(error.response?.data?.message || "Failed to upload the document.");
 
         } finally {
             setUploading(false);
@@ -371,7 +380,7 @@ const DocumentListPage = () => {
                                     <span className="text-sm text-slate-500">
                                         {uploadFile ? uploadFile.name : 'Click to choose a file'}
                                     </span>
-                                    <input type="file" className="hidden" onChange={handleFileChange} accept=".pdf,.doc,.docx,.txt" />
+                                    <input type="file" className="hidden" onChange={handleFileChange} accept=".pdf" />
                                 </label>
                             </div>
                             <div className="flex gap-3 pt-1">
