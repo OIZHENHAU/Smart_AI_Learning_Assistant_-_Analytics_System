@@ -354,12 +354,12 @@ const Quiz = {
                 [questions.length, questions.length, questions.length * 60, quizId, userId]
             );
 
-            //Use one Extra Attempt
+            //Use one Retry Quiz
             const [featureResult] = await connection.execute(
                 `
                 UPDATE unlocked_features
                 SET num_unlock = num_unlock - 1
-                WHERE user_id = ? AND feature_name = 'Extra Attempt' AND num_unlock > 0
+                WHERE user_id = ? AND feature_name = 'Retry Quiz' AND num_unlock > 0
                 LIMIT 1
                 `,
                 [userId]

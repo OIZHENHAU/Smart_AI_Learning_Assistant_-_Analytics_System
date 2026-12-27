@@ -365,14 +365,14 @@ export const retryQuiz = async (req, res, next) => {
             });
         }
 
-        //Check the Extra Attempt before calling the AI
+        //Check the Retry Quiz before calling the AI
         const features = await Achievement.displayAllUnlockFeatures(userId);
-        const extraAttempt = features.find(f => f.feature_name === 'Extra Attempt');
+        const retryFeature = features.find(f => f.feature_name === 'Retry Quiz');
 
-        if (!extraAttempt || extraAttempt.num_unlock <= 0) {
+        if (!retryFeature || retryFeature.num_unlock <= 0) {
             return res.status(400).json({
                 success: false,
-                error: "You have no Extra Attempt left.",
+                error: "You have no Retry Quiz left.",
                 statusCode: 400
             });
         }

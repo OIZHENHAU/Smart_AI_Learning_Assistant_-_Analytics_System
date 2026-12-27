@@ -36,12 +36,12 @@ const QuizResultPage = () => {
     const handleOpenRetry = async () => {
         try {
             const response = await achievementService.getAllUnlockFeatures();
-            const feature = response.data.find(f => f.feature_name === 'Extra Attempt');
+            const feature = response.data.find(f => f.feature_name === 'Retry Quiz');
             setAttemptsLeft(feature?.num_unlock || 0);
             setIsRetryModalOpen(true);
 
         } catch (error) {
-            toast.error("Failed to check your extra attempts.");
+            toast.error("Failed to check your quiz retries.");
             console.error(error);
         }
     };
@@ -303,12 +303,12 @@ const QuizResultPage = () => {
             <Modal
                 isOpen={isRetryModalOpen}
                 onClose={() => setIsRetryModalOpen(false)}
-                title={attemptsLeft > 0 ? "Retry this quiz?" : "No Extra Attempt Available"}
+                title={attemptsLeft > 0 ? "Retry this quiz?" : "No Retry Quiz Available"}
             >
                 <p className="text-sm text-slate-600">
                     {attemptsLeft > 0
-                        ? `You have ${attemptsLeft} extra attempts left. This will replace all the questions, reset your score and the ${totalEarnPoints} points you earned.`
-                        : "Redeem an Extra Attempt with your points to retry this quiz."}
+                        ? `Quiz retries left: ${attemptsLeft}. This will replace all the questions, reset your score and the ${totalEarnPoints} points you earned.`
+                        : "Redeem a Retry Quiz with your points to retry this quiz."}
                 </p>
                 <div className="flex justify-end gap-3 pt-5">
                     <button
