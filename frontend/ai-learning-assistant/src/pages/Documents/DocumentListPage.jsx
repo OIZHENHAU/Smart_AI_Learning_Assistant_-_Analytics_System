@@ -378,9 +378,9 @@ const DocumentListPage = () => {
                                 <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-lg p-6 cursor-pointer hover:border-purple-400 transition-colors">
                                     <Upload className="w-6 h-6 text-slate-400 mb-2" />
                                     <span className="text-sm text-slate-500">
-                                        {uploadFile ? uploadFile.name : 'Click to choose a file'}
+                                        {uploadFile ? uploadFile.name : 'Click to choose a PDF file'}
                                     </span>
-                                    <input type="file" className="hidden" onChange={handleFileChange} accept=".pdf" />
+                                    <input type="file" className="hidden" onChange={handleFileChange} /*accept=".pdf"*/ />
                                 </label>
                             </div>
                             <div className="flex gap-3 pt-1">
