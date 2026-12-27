@@ -1,4 +1,4 @@
-import { generateText } from './LLMClient.js';
+import { generateText, generateTextWithGemini } from './LLMClient.js';
 import { identifyTopics } from './TopicService.js';
 
 const LANGUAGE_NAMES = {
@@ -456,6 +456,9 @@ export const generateSummary = async (text, language = 'en') => {
     }
 };
 
+//The different ways Qwen says that the answer is not in the document
+export const NOT_FOUND_REPLY = /(couldn.t|could not|can.t|cannot) (find|be found|answer|help|explain)|not (in the|present|contained|discussed|mentioned|provided)|(does not|doesn.t|didn.t) (contain|answer|address|mention|appear|talk)|none of the/i;
+
 /**
  * Chat with AI about the document context
  * @param {string} question - Question from the user
@@ -480,12 +483,22 @@ export const chatWithContext = async (question, chunks, language = 'en') => {
     Answer:`;
 
     try {
-        let answer = await generateText(promptQuestion);
+        const answer = await generateText(promptQuestion);
 
-        //The small model sometimes misses an answer that is in the context, so ask one more time
-        if (/couldn.t find|cannot be found|not in the/i.test(answer)) {
-            console.log("The AI could not find the answer, trying one more time.");
-            answer = await generateText(promptQuestion);
+        const notFound = NOT_FOUND_REPLY.test(answer);
+
+        //Use Gemini as a backup when Qwen could not find the answer
+        if (notFound && process.env.AI_PROVIDER === 'qwen' && process.env.GEMINI_API_KEY) {
+            try {
+                console.log("Qwen could not find the answer, asking Gemini.");
+                const geminiAnswer = await generateTextWithGemini(`${promptQuestion}
+                                                                    If the context does not have the answer, answer briefly from general knowledge. Give only the answer and do not mention the context or the document.`);
+                return geminiAnswer || answer;
+
+            } catch (error) {
+                //If Gemini fails, keep the answer from Qwen
+                console.error("Fail to ask Gemini due to: " + error.message);
+            }
         }
 
         return answer;

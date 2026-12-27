@@ -87,3 +87,15 @@ export async function generateText(prompt) {
     return await aiPromptGenerate(prompt);
 }
 
+//Ask Gemini directly, used as a backup when Qwen could not find the answer
+export async function generateTextWithGemini(prompt) {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+    const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: { httpOptions: { timeout: 20000 } } //give up after 20 seconds
+    });
+
+    return response.text;
+}

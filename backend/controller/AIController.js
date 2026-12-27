@@ -264,10 +264,10 @@ export const geminiAIChat = async (req, res, next) => {
             });
         }
 
-        const currentChunk = chunkText(document.extracted_text);
+        const currentChunk = chunkText(document.extracted_text, 300, 50);
         //console.log("The current chunk is: " + currentChunk);
 
-        const relevantChunks = findRelevantChunks(currentChunk, question, 3);
+        const relevantChunks = findRelevantChunks(currentChunk, question, 5);
 
         const chunkIndices = relevantChunks.map(c => c.chunkIndex).filter(x => x !== undefined);
 
