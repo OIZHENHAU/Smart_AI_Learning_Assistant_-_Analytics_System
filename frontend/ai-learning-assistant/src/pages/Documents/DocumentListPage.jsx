@@ -138,7 +138,7 @@ const DocumentListPage = () => {
             fetchDocuments();
 
         } catch (error) {
-            toast.error(error.response?.data?.message || "Failed to upload the document.");
+            toast.error(error.response?.data?.error || error.response?.data?.message || "Failed to upload the document.");
 
         } finally {
             setUploading(false);

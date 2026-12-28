@@ -275,8 +275,8 @@ export const updateProfile = async(req, res, nxt) => {
         await User.updateUserProfile(userId, {
             username: username || currentUser.username,
             email: email || currentUser.email,
-            phone_number: phoneNumber || currentUser.phone_number,
-            telegram_chat_id: telegramChatId || currentUser.telegram_chat_id,
+            phone_number: phoneNumber ?? currentUser.phone_number,
+            telegram_chat_id: telegramChatId ?? currentUser.telegram_chat_id,
             role: currentUser.role
         });
 

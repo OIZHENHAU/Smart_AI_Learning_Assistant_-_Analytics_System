@@ -33,8 +33,8 @@ const features = [
         bg: 'bg-slate-400',
     },
     {
-        title: 'WhatsApp Reminders',
-        description: 'Get automated quiz reminders via WhatsApp',
+        title: 'Event Reminders',
+        description: 'Get automated event reminders via email and Telegram',
         icon: Bell,
         bg: 'bg-pink-500',
     },
@@ -140,7 +140,7 @@ const DashboardPage = () => {
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {stats.map((stat) => (
-                    <div key={stat.label} className="bg-white border border-slate-200 rounded-2xl flex items-center gap-4 shadow-xl shadow-slate-200/50 p-6 hover:shadow-2xl hover:shadow-slate-300/50 transition-all duration-200 hover:translate-y-1">
+                    <div key={stat.label} className="bg-white border border-slate-200 rounded-2xl flex items-center gap-3 md:gap-4 shadow-xl shadow-slate-200/50 p-3 md:p-6 hover:shadow-2xl hover:shadow-slate-300/50 transition-all duration-200 hover:translate-y-1">
                         <div className={`w-12 h-12 rounded-xl ${stat.iconBg} flex items-center justify-center shrink-0`}>
                             <stat.icon className={`w-6 h-6 ${stat.iconColor}`} strokeWidth={2} />
                         </div>

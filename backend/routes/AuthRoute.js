@@ -44,7 +44,8 @@ router.post('/admin/users/:id/approve', protect, requireRole('admin'), approveUs
 router.post('/admin/users/:id/deactivate', protect, requireRole('admin'), deactivateUserAccount);
 router.delete('/admin/users/:id', protect, requireRole('admin'), adminDeleteUser);
 
-router.post("/forgot-password", body('email').isEmail().normalizeEmail().withMessage('Please enter a valid email.'), validate, forgotPassword);
+router.post("/forgot-password", body('email').isEmail().normalizeEmail().withMessage('Please enter a valid email.'), validate, 
+                                                                                                                    forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 
 export default router;

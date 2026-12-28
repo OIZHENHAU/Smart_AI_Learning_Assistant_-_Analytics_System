@@ -7,7 +7,7 @@ const errorHandling = (err, req, res, next) => {
   //File upload errors (from multer)
   if (err.code === 'LIMIT_FILE_SIZE') {
     statusCode = 400;
-    error_message = 'The file is too large. Maximum size is 10MB.';
+    error_message = `The file is too large. Maximum size is ${err.field === 'badgeImages' ? '5MB' : '10MB'}.`;
 
   } else if (err.message === 'Only PDF is allowed') {
     statusCode = 400;
