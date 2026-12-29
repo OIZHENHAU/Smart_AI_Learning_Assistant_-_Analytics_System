@@ -316,7 +316,7 @@ export const submitQuiz = async (req, res, next) => {
             earnPoints: totalEarnPoints
         });
 
-        //Upsdate the daily goals progress for completed quiz and earn XP
+        //Upsdate the daily goals progress for completed quiz and earn points
         await Achievement.updateDailyGoalProgress({ userId, eventType: 'quiz', amount: 1 });
         await Achievement.updateDailyGoalProgress({ userId, eventType: 'point', amount: totalEarnPoints });
         await Badge.updateBadgeProgress(userId);

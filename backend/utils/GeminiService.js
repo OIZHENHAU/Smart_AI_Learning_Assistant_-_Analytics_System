@@ -178,7 +178,8 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en', old
     C: [Correct option - exactly as written above]
     E: [Brief explanation]
     D: [Difficulty: easy, medium, or hard]
-    H: [Hint - A helpful tip or clue that points the learner in the right direction. The hint should guide thinking without revealing the answer directly. Example hint: "Think about the order of operations" or "Remember that arrays are zero-indexed"]
+    H: [Hint - A helpful tip or clue that points the learner in the right direction. The hint should guide thinking without 
+    revealing the answer directly. Example hint: "Think about the order of operations" or "Remember that arrays are zero-indexed"]
     T: [Short topic name this question belongs to, e.g. "React Hooks", "Data Types", "Sorting Algorithms"]
 
     Seperate questions with "---"
@@ -311,23 +312,23 @@ export const generateFillInBlank = async (text, numQuestions = 5, language = 'en
 
         for (const part of inputText) {
             const promptQuestion = `Generate exactly ${questionsPerRequest} fill-in-the-blank paragraph questions from the following text.
-    Each question should be 2-4 sentences long and contain 2 to 4 blanks.
-    ${langInstruction}
-    Format each question as:
-    P: [Paragraph text with each blank written inline as {{1}}, {{2}}, {{3}}... in the order they appear]
-    B1: [The exact word/phrase that correctly fills blank {{1}}]
-    B2: [The exact word/phrase that correctly fills blank {{2}}]
-    B3: [The exact word/phrase that correctly fills blank {{3}} - only include as many B lines as there are blanks]
-    X: [3 to 5 distractor words/phrases, comma separated, that are plausible but WRONG for every blank in this question]
-    E: [Brief explanation]
-    D: [Difficulty: easy, medium, or hard]
-    H: [Hint - A helpful tip that points the learner in the right direction without revealing the answer]
-    T: [Short topic name this question belongs to, e.g. "React Hooks", "Data Types", "Sorting Algorithms"]
+                                    Each question should be 2-4 sentences long and contain 2 to 4 blanks.
+                                    ${langInstruction}
+                                    Format each question as:
+                                    P: [Paragraph text with each blank written inline as {{1}}, {{2}}, {{3}}... in the order they appear]
+                                    B1: [The exact word/phrase that correctly fills blank {{1}}]
+                                    B2: [The exact word/phrase that correctly fills blank {{2}}]
+                                    B3: [The exact word/phrase that correctly fills blank {{3}} - only include as many B lines as there are blanks]
+                                    X: [3 to 5 distractor words/phrases, comma separated, that are plausible but WRONG for every blank in this question]
+                                    E: [Brief explanation]
+                                    D: [Difficulty: easy, medium, or hard]
+                                    H: [Hint - A helpful tip that points the learner in the right direction without revealing the answer]
+                                    T: [Short topic name this question belongs to, e.g. "React Hooks", "Data Types", "Sorting Algorithms"]
 
-    Seperate questions with "---"
+                                    Seperate questions with "---"
 
-    Text:
-    ${part}`;
+                                    Text:
+                                    ${part}`;
             
             const generateTextResult = await generateText(promptQuestion);
 

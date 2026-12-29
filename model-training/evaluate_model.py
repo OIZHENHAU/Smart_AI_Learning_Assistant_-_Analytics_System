@@ -554,14 +554,14 @@ def evaluate_llm_model(model, data):
     It's the standard metric for judging AI-generated summaries. 
     It compares the model's summary with a human-written summary
     """
-    rouge_scorer = rouge_scorer.RougeScorer(["rouge1", "rougeL"], use_stemmer=True)
+    scorer = rouge_scorer.RougeScorer(["rouge1", "rougeL"], use_stemmer=True)
     # ROUGE-1 counts single words that appear in both summaries, ignoring word order.
     rouge1 = []
     # ROUGE-L finds the longest run of words that appear in the same order in human's and model's summaries
     rougeL = []
 
     for i, case in enumerate(data["summary"]):
-        scores = rouge_scorer.score(case["reference"], ask_llm_model(model, case["prompt"]))
+        scores = scorer.score(case["reference"], ask_llm_model(model, case["prompt"]))
         rouge1.append(scores["rouge1"].fmeasure)
         rougeL.append(scores["rougeL"].fmeasure)
 
