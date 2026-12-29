@@ -62,6 +62,18 @@ ${chunk}`;
     return translatedChunks.join('\n');
 };
 
+//Check if the answer only repeats the words of the question
+function isAnswerCopiedFromQuestion(question, answer) {
+    const getWords = (text) => text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+
+    const questionWords = getWords(question);
+    const answerWords = getWords(answer).filter(word => !/^\d+$/.test(word));
+    const sameWords = answerWords.filter(word => questionWords.includes(word));
+
+    //Short answers are allowed.
+    return answerWords.length >= 4 && sameWords.length / answerWords.length >= 0.8;
+}
+
 /**
  * Generate flashcards from text
  * @param {string} text - Document text
@@ -85,7 +97,8 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
         langInstruction = `All questions and answers MUST be written in ${LANGUAGE_NAMES[language] || language}.`;
     }
 
-    const promptQuestion = `Generate exactly ${count} educational flashcards from the following text.
+    //Ask for 3 extra cards because weak cards are removed below
+    const promptQuestion = `Generate exactly ${count + 3} educational flashcards from the following text.
     ${langInstruction}
     Format each flashcards as:
     Q: [Clear, specific questions]
@@ -93,6 +106,15 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
     D: [Difficulty level: easy, medium or hard]
 
     Seperate each flashcards with "---"
+
+    Rules:
+    - Test important concepts, not names, dates or small details.
+    - Use a mix of "what", "why" and "how" questions.
+    - Write each answer on one line, as 1 to 2 full sentences.
+    - Do not repeat the same idea.
+    - Ignore learning objectives, tables of contents and lecture outlines.
+    - The answer must explain or list the actual information, never repeat the question.
+    - Only ask a question if the text contains its full answer.
 
     Text:
     ${inputText}`;
@@ -125,7 +147,9 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
                 }
             }
 
-            if (question && answer) {
+            const isDuplicate = flashcards.some(f => f.question.toLowerCase() === question.toLowerCase());
+
+            if (question && answer && !isDuplicate && !isAnswerCopiedFromQuestion(question, answer)) {
                 flashcards.push({ question, answer, difficulty });
             }
         }
