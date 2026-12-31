@@ -103,6 +103,25 @@ const Achievement = {
         }
     },
 
+    //Get one unlock feature by its type, such as 'flashcards' or 'fill-in-blank'
+    async getFeatureByType(userId, type) {
+        const [rows] = await db.execute(
+            `SELECT * FROM unlocked_features WHERE user_id = ? AND specific_type = ?`,
+            [userId, type]
+        );
+        return rows[0];
+    },
+
+    //Use one unlock
+    async useFeature(userId, type) {
+        await db.execute(
+            `UPDATE unlocked_features
+             SET num_unlock = num_unlock - 1
+             WHERE user_id = ? AND specific_type = ? AND num_unlock > 0`,
+            [userId, type]
+        );
+    },
+
     async getHintUnlockFeature(userId) {
         const connection = await db.getConnection();
 

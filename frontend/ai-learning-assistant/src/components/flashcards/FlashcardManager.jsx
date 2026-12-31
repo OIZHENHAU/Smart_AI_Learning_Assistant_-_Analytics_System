@@ -7,6 +7,8 @@ import flashcardService from "../../services/FlashcardService";
 import aiService from "../../services/AIService";
 import Spinner from "../common/Spinner";
 import Button from "../common/Button";
+import achievementService from "../../services/AchievementService";
+import UseFeatureModal from "../common/UseFeatureModal";
 import Flashcard from "./Flashcard";
 
 const FlashcardManager = ({ documentId, initialSetId }) => {
@@ -18,6 +20,8 @@ const FlashcardManager = ({ documentId, initialSetId }) => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [setToDelete, setSetToDelete] = useState(null);
+    const [feature, setFeature] = useState(null);
+    const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
 
     const fetchFlashcardSets = async () => {
         setLoading(true);
@@ -49,7 +53,21 @@ const FlashcardManager = ({ documentId, initialSetId }) => {
         }
     }, [documentId]);
 
+    //Show the pop-up before generating
+    const handleGenerateClick = async () => {
+        try {
+            const response = await achievementService.getAllUnlockFeatures();
+            setFeature(response.data.find((f) => f.specific_type === 'flashcards'));
+            setIsFeatureModalOpen(true);
+
+        } catch (error) {
+            toast.error("Failed to check your flashcard unlocks.");
+            console.error(error);
+        }
+    };
+
     const handleGenerateFlashcards = async () => {
+        setIsFeatureModalOpen(false);
         setGenerating(true);
         try {
             await aiService.generateFlashcard(documentId);
@@ -153,7 +171,7 @@ const FlashcardManager = ({ documentId, initialSetId }) => {
             <p className='mb-8 max-w-sm text-sm leading-relaxed text-slate-500'>
                 Generate flashcards from your document to start learning and reinforce your knowledge.
             </p>
-            <Button onClick={handleGenerateFlashcards} disabled={generating}>
+            <Button onClick={handleGenerateClick} disabled={generating}>
                 <Sparkles size={16} />
                 {generating ? "Generating..." : "Generate Flashcards"}
             </Button>
@@ -169,7 +187,7 @@ const FlashcardManager = ({ documentId, initialSetId }) => {
                         {flashcardSets.length} {flashcardSets.length === 1 ? "set" : "sets"} available
                     </p>
                 </div>
-                <Button onClick={handleGenerateFlashcards} disabled={generating}>
+                <Button onClick={handleGenerateClick} disabled={generating}>
                     <Plus size={16} />
                     {generating ? "Generating..." : "Generate Flashcard"}
                 </Button>
@@ -302,6 +320,14 @@ const FlashcardManager = ({ documentId, initialSetId }) => {
     return (
         <div className='rounded-2xl border border-slate-200 bg-white p-6 shadow-sm'>
             {renderContent()}
+
+            <UseFeatureModal
+                isOpen={isFeatureModalOpen}
+                onClose={() => setIsFeatureModalOpen(false)}
+                onConfirm={handleGenerateFlashcards}
+                feature={feature}
+                name="flashcard"
+            />
 
             {/* Delete Confirmation Modal */}
             {isDeleteModalOpen && (

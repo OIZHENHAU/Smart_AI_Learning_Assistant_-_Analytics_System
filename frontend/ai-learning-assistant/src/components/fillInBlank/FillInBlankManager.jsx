@@ -9,6 +9,8 @@ import Button from '../common/Button';
 import FillInBlankCard from './FillInBlankCard';
 import EmptyState from '../common/EmptyState';
 import Modal from '../common/Modal';
+import UseFeatureModal from '../common/UseFeatureModal';
+import achievementService from '../../services/AchievementService';
 
 const FillInBlankManager = ({ documentId }) => {
     const [sets, setSets] = useState([]);
@@ -20,6 +22,8 @@ const FillInBlankManager = ({ documentId }) => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [selectedSet, setSelectedSet] = useState(null);
+    const [feature, setFeature] = useState(null);
+    const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
 
     const fetchSets = async () => {
         setLoading(true);
@@ -42,6 +46,24 @@ const FillInBlankManager = ({ documentId }) => {
             fetchSets();
         }
     }, [documentId]);
+
+    //Show the pop-up before choosing the number of questions
+    const handleGenerateClick = async () => {
+        try {
+            const response = await achievementService.getAllUnlockFeatures();
+            setFeature(response.data.find((f) => f.specific_type === 'fill-in-blank'));
+            setIsFeatureModalOpen(true);
+
+        } catch (error) {
+            toast.error("Failed to check your fill-in-the-blank unlocks.");
+            console.error(error);
+        }
+    };
+
+    const handleConfirmFeature = () => {
+        setIsFeatureModalOpen(false);
+        setIsGenerateModalOpen(true);
+    };
 
     const handleSetGenerated = async (x) => {
         x.preventDefault();
@@ -115,12 +137,20 @@ const FillInBlankManager = ({ documentId }) => {
     return (
         <div className='bg-white border border-neutral-200 rounded-lg p-6'>
             <div className='flex justify-end gap-2 mb-4'>
-                <Button onClick={() => setIsGenerateModalOpen(true)}>
+                <Button onClick={handleGenerateClick}>
                     <Plus size={16} />
                     Generate Fill-In-The-Blank
                 </Button>
             </div>
             {renderSetContent()}
+
+            <UseFeatureModal
+                isOpen={isFeatureModalOpen}
+                onClose={() => setIsFeatureModalOpen(false)}
+                onConfirm={handleConfirmFeature}
+                feature={feature}
+                name="fill-in-the-blank"
+            />
 
             {/* Generate Set */}
             <Modal

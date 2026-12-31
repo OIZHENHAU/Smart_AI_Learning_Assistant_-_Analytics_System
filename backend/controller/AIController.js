@@ -35,10 +35,20 @@ export const generateFlashcards = async (req, res, next) => {
             });
         } 
 
+        const feature = await Achievement.getFeatureByType(req.user.id, 'flashcards');
+
+        if (!feature || feature.num_unlock <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "You have no flashcard unlocks left. Please redeem one first.",
+                statusCode: 400
+            });
+        }
+
         //Generate falshcards using API
         const cards = await geminiService.generateFlashcards(document.extracted_text, parseInt(count), document.language || 'en');
 
-        if (!cards || !Array.isArray(cards)) {
+        if (!cards || !Array.isArray(cards) || cards.length === 0) {
             return res.status(500).json({
                 success: false,
                 message: "AI did not return valid flashcards",
@@ -57,6 +67,9 @@ export const generateFlashcards = async (req, res, next) => {
                 isStarted: false
             }))
         });
+
+        //Only use the unlock after the flashcards are saved
+        await Achievement.useFeature(req.user.id, 'flashcards');
 
         res.status(201).json({
             success: true,
@@ -157,6 +170,16 @@ export const generateFillInBlank = async (req, res, next) => {
             });
         }
 
+        const feature = await Achievement.getFeatureByType(req.user.id, 'fill-in-blank');
+
+        if (!feature || feature.num_unlock <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "You have no fill-in-the-blank unlocks left. Please redeem one first.",
+                statusCode: 400
+            });
+        }
+
         //Generate fill-in-the-blank questions using Gemini AI
         const questions = await geminiService.generateFillInBlank(document.extracted_text, parseInt(numOfQuestions), document.language || 'en');
 
@@ -182,6 +205,9 @@ export const generateFillInBlank = async (req, res, next) => {
             title: title || `Fill in the Blank - ${document.title}`,
             questions
         });
+
+        //Only use the unlock after the set is saved
+        await Achievement.useFeature(req.user.id, 'fill-in-blank');
 
         res.status(201).json({
             success: true,
