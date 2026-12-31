@@ -60,7 +60,8 @@ export const uploadDocument = async (req, res, next) => {
 
         //VCpnstruct the URL for the uploaded file
         const fileName = req.file.filename;
-        const baseURL = `http://localhost:${process.env.PORT || 5528}`;
+        //const baseURL = `http://localhost:${process.env.PORT || 5528}`;
+        const baseURL = '';
         const fileURL = `${baseURL}/uploads/documents/${fileName}`;
 
         const currentDocumentId = await Document.createDocument({

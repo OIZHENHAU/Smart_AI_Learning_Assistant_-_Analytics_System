@@ -1,4 +1,5 @@
-export const BASE_URL = 'http://localhost:5528';
+//export const BASE_URL = 'http://localhost:5528';
+export const BASE_URL = '';
 
 export const API_PATHS = {
     AUTH: {

@@ -82,7 +82,8 @@ export const updateSettings = async (req, res, next) => {
             });
         }
 
-        const baseURL = `http://localhost:${process.env.PORT || 5528}`;
+        //const baseURL = `http://localhost:${process.env.PORT || 5528}`;
+        const baseURL = '';
 
         const dailyGoals = data.dailyGoals.map((goal) => ({
             id: goal.id,

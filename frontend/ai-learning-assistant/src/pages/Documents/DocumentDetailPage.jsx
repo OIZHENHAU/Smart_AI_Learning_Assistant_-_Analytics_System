@@ -49,7 +49,8 @@ const DocumentDetailPage = () => {
             return currentFilePath;
         }
 
-        const baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5528';
+        //const baseURL = process.env.REACT_APP_API_URL || 'http://localhost:5528';
+        const baseURL = '';
         return `${baseURL}${currentFilePath.startsWith('/') ? "" : '/'}${currentFilePath}`;
     }
 
