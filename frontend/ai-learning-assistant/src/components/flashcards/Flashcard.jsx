@@ -69,8 +69,8 @@ const Flashcard = ({ flashcard, onToggleStar }) => {
                         {starButton(true)}
                     </div>
 
-                    <div className='flex flex-1 items-center justify-center text-center'>
-                        <p className='text-xl font-semibold text-slate-900'>{flashcard.question}</p>
+                    <div className='flex flex-1 min-h-0 overflow-y-auto text-center'>
+                        <p className='m-auto text-lg font-semibold text-slate-900 wrap-anywhere'>{flashcard.question}</p>
                     </div>
 
                     <div className='flex items-center justify-center gap-2 text-sm text-slate-400'>
@@ -90,8 +90,8 @@ const Flashcard = ({ flashcard, onToggleStar }) => {
                 >
                     <div className='flex items-start justify-end'>{starButton(false)}</div>
 
-                    <div className='flex flex-1 items-center justify-center text-center'>
-                        <p className='text-xl font-semibold'>{flashcard.answer}</p>
+                    <div className='flex flex-1 min-h-0 overflow-y-auto text-center'>
+                        <p className='m-auto text-lg font-semibold wrap-anywhere'>{flashcard.answer}</p>
                     </div>
 
                     <div className='flex items-center justify-center gap-2 text-sm text-white/70'>

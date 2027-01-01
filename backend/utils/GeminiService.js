@@ -307,6 +307,12 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en', old
                 continue;
             }
 
+            //The database only allows 255 characters for each option
+            if (options.some(option => option.length > 255)) {
+                console.warn('Skipped question because an option is too long:', question);
+                continue;
+            }
+
             if (question && options.length >= 2 && correctAnswer) {
                 questions.push({ question, options, correctAnswer, explanation, difficulty, topic, hints });
             }
