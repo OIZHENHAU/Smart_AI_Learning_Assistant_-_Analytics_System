@@ -19,6 +19,15 @@ const protect = async (req, res, next) => {
                 });
             }
 
+            //A deactivated user cannot continue using an old token
+            if (req.user.status === 'deactivated') {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Your account has been deactivated. Please contact an admin.',
+                    statusCode: 403
+                });
+            }
+
             next();
 
         } catch (error) {
@@ -57,6 +66,16 @@ export const requireRole = (...roles) => (req, res, next) => {
             statusCode: 403
         });
     }
+
+    //A pending admin cannot use the admin features
+    if (req.user.status === 'pending') {
+        return res.status(403).json({
+            success: false,
+            error: 'Your account is still waiting for admin approval.',
+            statusCode: 403
+        });
+    }
+
     next();
 };
 
