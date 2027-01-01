@@ -112,7 +112,17 @@ export const generateQuiz = async (req, res, next) => {
         }
 
         //Generate quiz using Gemini AI
-        const questions = await geminiService.generateQuiz(document.extracted_text, parseInt(numOfQuestions), document.langugae || 'en');
+        const total = parseInt(numOfQuestions);
+        let questions = [];
+
+        //Try up to 3 times to replace the skipped questions
+        for (let i = 0; i < 3 && questions.length < total; i++) {
+            const usedQuestions = questions.map(q => q.question);
+            const newQuestions = await geminiService.generateQuiz(document.extracted_text, total - questions.length, document.language || 'en', usedQuestions);
+            questions.push(...newQuestions);
+        }
+
+        questions = questions.slice(0, total);
 
         //Check if th quiz generated successfully or not
         if (!questions || !Array.isArray(questions) || questions.length === 0) {

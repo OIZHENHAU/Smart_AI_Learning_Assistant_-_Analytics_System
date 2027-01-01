@@ -15,15 +15,27 @@ export const validateSettings = (data, fileCount) => {
     }
 
     for (const goal of data.dailyGoals) {
-        if (!isFilled(goal.description)) return "Every daily goal needs a description.";
-        if (!FOCUS_KEYS.includes(goal.mainFocus)) return `The daily goal "${goal.description}" tracks something the system does not know.`;
-        if (!isPositiveInteger(goal.numAchieve)) return `The target number of "${goal.description}" must be a whole number of 1 or more.`;
+        if (!isFilled(goal.description)) {
+            return "Every daily goal needs a description.";
+        }
+        if (!FOCUS_KEYS.includes(goal.mainFocus)) {
+            return `The daily goal "${goal.description}" tracks something the system does not know.`;
+        }
+        if (!isPositiveInteger(goal.numAchieve)) {
+            return `The target number of "${goal.description}" must be a whole number of 1 or more.`;
+        }
     }
 
     for (const badge of data.badges) {
-        if (!isFilled(badge.title) || !isFilled(badge.description)) return "Every badge needs a title and a description.";
-        if (!METRIC_KEYS.includes(badge.metric)) return `The badge "${badge.title}" tracks something the system does not know.`;
-        if (!isPositiveInteger(badge.targetValue)) return `The target number of "${badge.title}" must be a whole number of 1 or more.`;
+        if (!isFilled(badge.title) || !isFilled(badge.description)) {
+            return "Every badge needs a title and a description.";
+        }
+        if (!METRIC_KEYS.includes(badge.metric)) {
+            return `The badge "${badge.title}" tracks something the system does not know.`;
+        }
+        if (!isPositiveInteger(badge.targetValue)) {
+            return `The target number of "${badge.title}" must be a whole number of 1 or more.`;
+        }
 
         if (badge.imageIndex != null) {
             if (!Number.isInteger(badge.imageIndex) || badge.imageIndex < 0 || badge.imageIndex >= fileCount) {

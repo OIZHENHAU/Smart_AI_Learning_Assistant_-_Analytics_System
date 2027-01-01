@@ -351,9 +351,12 @@ def check_fill_in_blanks(response, source_text, requested):
         distractors = [d.strip().lower() for d in question.get("X", "").split(",") if d.strip()]
 
         is_valid = (blank_count >= 1
-                    and len(answers) == blank_count                          # every {{n}} has a Bn
-                    and len(distractors) >= 3                                # enough wrong options
-                    and not any(a.lower() in distractors for a in answers))  # no answer hidden in distractors
+                    # every {{n}} has a Bn
+                    and len(answers) == blank_count
+                    # enough wrong options
+                    and len(distractors) >= 3
+                    # no answer hidden in distractors
+                    and not any(a.lower() in distractors for a in answers))
         
         if is_valid:
             valid_questions += 1

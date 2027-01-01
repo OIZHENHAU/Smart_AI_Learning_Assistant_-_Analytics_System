@@ -187,7 +187,7 @@ const ProfilePage = () => {
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <BadgeCheck className="w-5 h-5 fill-purple-600 text-white" />
-                        <h2 className="text-base font-bold text-slate-800">Event Notification</h2>
+                        <h2 className="text-base font-bold text-slate-800">Calendar Notification</h2>
                     </div>
                     <span className={`text-xs font-semibold px-3 py-1 rounded-full ${telegramChatId ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
                         {telegramChatId ? 'Connected' : 'Not connected'}

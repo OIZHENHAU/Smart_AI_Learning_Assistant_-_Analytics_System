@@ -162,6 +162,14 @@ export const generateFlashcards = async (text, count = 10, language = 'en') => {
     }
 };
 
+//Check if two options are the same, ignoring capital letters, "a/an/the" and the full stop
+function hasDuplicateOptions(options) {
+    const cleanOptions = options.map(option =>
+        option.toLowerCase().replace(/^(a|an|the)\s+/, '').replace(/[.\s]+$/, '')
+    );
+    return new Set(cleanOptions).size !== options.length;
+}
+
 /**
  * Generate quiz questions
  * @param {string} text - Document text
@@ -207,6 +215,7 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en', old
     T: [Short topic name this question belongs to, e.g. "React Hooks", "Data Types", "Sorting Algorithms"]
 
     Seperate questions with "---"
+    The 4 options must have different meanings. Only one option can be correct.
 
     Text:
     ${inputText}`;
@@ -290,6 +299,11 @@ export const generateQuiz = async (text, numQuestions = 10, language = 'en', old
             correctAnswer = matchedOption;
 
             if (questions.some(q => q.question === question) || oldQuestions.includes(question)) {
+                continue;
+            }
+
+            if (hasDuplicateOptions(options)) {
+                console.warn('Skipped question because some options are the same:', question);
                 continue;
             }
 
