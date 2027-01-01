@@ -204,6 +204,9 @@ const Document = {
             }
             await connection.execute(`DELETE FROM flashcards WHERE document_id = ?`, [documentId]);
 
+            //Delete the fill-in-the-blank sets
+            await connection.execute(`DELETE FROM fill_blank_sets WHERE document_id = ?`, [documentId]);
+
             // 5. Finally delete the document
             await connection.execute(
                 `DELETE FROM documents WHERE id = ? AND user_id = ?`,
