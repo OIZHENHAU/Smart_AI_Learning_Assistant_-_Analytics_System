@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import fillInBlankService from "../../services/FillInBlankService";
 import Spinner from "../../components/common/Spinner";
 import toast from 'react-hot-toast';
-import { CheckCircle2, XCircle, Trophy } from 'lucide-react';
+import { CheckCircle2, XCircle, Trophy, ShieldCheck } from 'lucide-react';
 
 
 const parseQuestionText = (text) => {
@@ -155,9 +155,19 @@ const FillInBlankResultPage = () => {
                 <div key={item.questionId} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                     {/* Question Header */}
                     <div className="flex items-start justify-between mb-6">
-                        <span className="px-4 py-1.5 bg-purple-600 text-white text-sm font-semibold rounded-xl">
-                            Question {index + 1}
-                        </span>
+                        <div className="flex items-center gap-2">
+                            <span className="px-4 py-1.5 bg-purple-600 text-white text-sm font-semibold rounded-xl">
+                                Question {index + 1}
+                            </span>
+                            {item.hasProtected ? (
+                                <div
+                                    title="This question is protected by a Score Shield."
+                                    className="w-8 h-8 rounded-full bg-linear-to-r from-purple-600 to-purple-700 text-white flex items-center justify-center"
+                                >
+                                    <ShieldCheck className="w-4 h-4" />
+                                </div>
+                            ) : null}
+                        </div>
                     </div>
 
                     {/* Question Text with inline blanks */}

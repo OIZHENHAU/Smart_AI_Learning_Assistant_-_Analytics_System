@@ -275,6 +275,7 @@ export const submitQuiz = async (req, res, next) => {
         }
 
         let correctCount = 0;
+        let shieldedWrong = 0; //wrong answers protected by a Score Shield
         const userAnswers = [];
 
         for (const answer of answers) {
@@ -287,6 +288,8 @@ export const submitQuiz = async (req, res, next) => {
                 if (isCorrect) {
                     correctCount += 1;
 
+                } else if (question.has_protected) {
+                    shieldedWrong += 1;
                 }
 
                 await Quiz.saveAnswer({ quizId, questionId: question.id, selectedAnswer, isCorrect });
@@ -301,7 +304,8 @@ export const submitQuiz = async (req, res, next) => {
         //Overall points
         //let totalEarnPoints = correctCount;
 
-        const { score, earnedPoints: totalEarnPoints } = calculateQuizScore(correctCount, quiz.total_questions);
+        //A shielded wrong answer is not counted, so it does not lower the score
+        const { score, earnedPoints: totalEarnPoints } = calculateQuizScore(correctCount, quiz.total_questions - shieldedWrong);
 
         //Update quiz result
         await Quiz.submitQuiz({
@@ -466,7 +470,8 @@ export const getQuizResult = async (req, res, next) => {
                 selectedAnswer: userAnswer?.selected_answer || null,
                 isCorrect: userAnswer?.is_correct || false,
                 explanation: question.explanation,
-                topic: question.topic
+                topic: question.topic,
+                hasProtected: question.has_protected
             };
         });
 

@@ -290,7 +290,9 @@ export const submitSet = async (req, res, next) => {
 
             if (isCorrect) {
                 correctBlanks += 1;
-            } else {
+
+            } else if (!question.has_protected) {
+                //A shielded wrong answer is not counted, so it does not lower the score
                 wrongBlanks += 1;
             }
 
@@ -380,6 +382,7 @@ export const getSetResult = async (req, res, next) => {
                 wordBank: question.wordBank,
                 isCorrect: blankResults.every(b => b.isCorrect),
                 explanation: question.explanation,
+                hasProtected: question.has_protected
                 //topic: question.topic
             };
         });

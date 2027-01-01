@@ -476,7 +476,8 @@ const Quiz = {
             correct_answer: q.correct_answer,
             explanation: q.explanation,
             topic: q.topic,
-            num_points: q.num_points
+            num_points: q.num_points,
+            has_protected: q.has_protected
         }));
 
         //Get user answers

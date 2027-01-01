@@ -330,7 +330,8 @@ const FillInBlank = {
             wordBank: q.wordBank,
             explanation: q.explanation,
             topic: q.topic,
-            num_points: q.num_points
+            num_points: q.num_points,
+            has_protected: q.has_protected
         }));
 
         const [userAnswers] = await db.execute(
